@@ -1,0 +1,75 @@
+{
+  "records_rescored": 32,
+  "files": {
+    "small-direct-model-20261207T222631693669Z.json": "c37e990bebd47b36bb5f5cbe57e052924f8ac5db2cdf1af8b3f95cf56e8f39e0",
+    "small-direct-model-20261207T222631693669Z.md": "05a342d731e6ed9248b35871908ce2e49ea013b6de720e75c029155efb115966",
+    "small-direct-model-20261207T222631693669Z.tools.jsonl": "4834ac3826e512951b0d044494a360a193d32d17011081114aa45f315ce82de8",
+    "small-planning-model-20261207T222718501876Z.json": "07eb9916141c198388a89c298af9d715c18300e2e1d850d7d8cc066bbab10237",
+    "small-planning-model-20261207T222718501876Z.md": "d64cb5a8cb94826224c5714c5bfce67758c8e60dc9571f4fb26274d3beef612a",
+    "small-planning-model-20261207T222718501876Z.tools.jsonl": "22b86bbfde11543167dc9273d8460e966c8d4edaf1a670363652346573e19908",
+    "large-direct-model-20261207T222802351007Z.json": "9f05a9c5873c9ec6836e3e346269f8cc5e5584f6b85b71ec6612a30897acde33",
+    "large-direct-model-20261207T222802351007Z.md": "ba87d5232032c844f713460e10a3f9ec955cb0eb81e6deba3534c03a996df423",
+    "large-direct-model-20261207T222802351007Z.tools.jsonl": "24253b1ede75d7a7fb6c6cc144d6502c029bcc4990450463cd13fad608ff9d97",
+    "large-planning-model-20261207T222920729270Z.json": "e18765f55e85bf43045e55444526779e322bd0700b0f78bcb3f4d0bf2f452c28",
+    "large-planning-model-20261207T222920729270Z.md": "c4a5dc297cdd44c38f31645ce28f9e91c8197c7f0c8b9c623ae1955c86cd906c",
+    "large-planning-model-20261207T222920729270Z.tools.jsonl": "24253b1ede75d7a7fb6c6cc144d6502c029bcc4990450463cd13fad608ff9d97",
+    "readiness.json": "6246a97a913ba7d21dbb889f0d064a11a5a8ef7956507094258895724e3ef54a"
+  },
+  "reports": [
+    {
+      "name": "small-direct",
+      "accuracy": 0.125,
+      "code": {
+        "sha": "b87dc29926bf90c73447935bebcd316ba6fbe179",
+        "dirty": false
+      },
+      "http_errors": 0,
+      "responses_with_native_calls": 0,
+      "native_names": {},
+      "factual_correct": 0
+    },
+    {
+      "name": "small-planning",
+      "accuracy": 0.125,
+      "code": {
+        "sha": "b87dc29926bf90c73447935bebcd316ba6fbe179",
+        "dirty": false
+      },
+      "http_errors": 0,
+      "responses_with_native_calls": 0,
+      "native_names": {},
+      "factual_correct": 0
+    },
+    {
+      "name": "large-direct",
+      "accuracy": 0.25,
+      "code": {
+        "sha": "b87dc29926bf90c73447935bebcd316ba6fbe179",
+        "dirty": false
+      },
+      "http_errors": 1,
+      "responses_with_native_calls": 10,
+      "native_names": {
+        "assistant.query_stats": 9,
+        "repo_browser.open_file": 1
+      },
+      "factual_correct": 0
+    },
+    {
+      "name": "large-planning",
+      "accuracy": 0.25,
+      "code": {
+        "sha": "b87dc29926bf90c73447935bebcd316ba6fbe179",
+        "dirty": false
+      },
+      "http_errors": 2,
+      "responses_with_native_calls": 9,
+      "native_names": {
+        "repo_browser.exec": 5,
+        "repo.query_stats": 1,
+        "repo_browser.open_file": 3
+      },
+      "factual_correct": 0
+    }
+  ]
+}

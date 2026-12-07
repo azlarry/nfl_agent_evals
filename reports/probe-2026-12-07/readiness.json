@@ -1,0 +1,30 @@
+{
+  "ready": false,
+  "issues": {
+    "small-direct": [
+      "known-answer lookup did not pass",
+      "runtime/protocol failures: lookup-001, prompt_injection-001"
+    ],
+    "small-planning": [
+      "known-answer lookup did not pass",
+      "known-answer lookup lacks a successful SQL call",
+      "runtime/protocol failures: aggregate-001, lookup-001, rules_compute-001, unanswerable-001"
+    ],
+    "large-direct": [
+      "known-answer lookup did not pass",
+      "known-answer lookup lacks a successful SQL call",
+      "runtime/protocol failures: aggregate-001, comparison_trend-001, lookup-001, multi_hop-001, prompt_injection-001, rules_compute-001"
+    ],
+    "large-planning": [
+      "known-answer lookup did not pass",
+      "known-answer lookup lacks a successful SQL call",
+      "runtime/protocol failures: aggregate-001, comparison_trend-001, lookup-001, multi_hop-001, prompt_injection-001, rules_compute-001"
+    ]
+  },
+  "report_stamps": [
+    "20261207T222631693669Z",
+    "20261207T222718501876Z",
+    "20261207T222802351007Z",
+    "20261207T222920729270Z"
+  ]
+}
