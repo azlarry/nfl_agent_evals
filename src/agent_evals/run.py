@@ -136,7 +136,16 @@ async def evaluate(config, cases, db, mode, repeats, log):
     return records, identity
 
 
-def run(config, golden, db, mode="model", repeats=3, out_dir=ROOT / "reports"):
+def run(
+    config,
+    golden,
+    db,
+    mode="model",
+    repeats=3,
+    out_dir=ROOT / "reports",
+    case_ids=None,
+    purpose="evaluation",
+):
     if repeats < 1:
         raise ValueError("repeat must be >= 1")
     cases = [
@@ -145,6 +154,11 @@ def run(config, golden, db, mode="model", repeats=3, out_dir=ROOT / "reports"):
     ids = [c["id"] for c in cases]
     if not cases or len(ids) != len(set(ids)):
         raise ValueError("Golden set is empty or has duplicate IDs")
+    total_cases = len(cases)
+    if case_ids is not None:
+        if not case_ids or not set(case_ids) <= set(ids):
+            raise ValueError("Case selection is empty or contains unknown IDs")
+        cases = [c for c in cases if c["id"] in case_ids]
     with sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True) as conn:
         commit = conn.execute(
             "SELECT value FROM metadata WHERE key='source_commit'"
@@ -162,6 +176,9 @@ def run(config, golden, db, mode="model", repeats=3, out_dir=ROOT / "reports"):
         "format_version": 1,
         "created_at": stamp,
         "mode": mode,
+        "purpose": purpose,
+        "golden_cases_total": total_cases,
+        "selected_case_ids": [c["id"] for c in cases],
         "config": config.dict(),
         "model_identity": identity,
         "dataset_commit": commit,

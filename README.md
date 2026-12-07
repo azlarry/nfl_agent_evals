@@ -6,8 +6,26 @@ The focus is how to build and judge an agent: accuracy, refusals, tool errors,
 unsafe attempts, steps, latency, tokens and repeat variance are separate metrics.
 No hosted API keys are required. There is no UI or hosted service.
 
-**Implementation is ready for local model experiments; model results are pending.**
-The measured results below validate the instrument, not model quality.
+**The first real-model matrix completed, but all four configurations failed the
+accuracy gate and showed major interface failures.** The original outputs are
+preserved in [reports/initial-2026-12-07](reports/initial-2026-12-07).
+
+| Initial configuration | Cases × repeats | Accuracy | Repeat SD |
+|---|---:|---:|---:|
+| Llama 8B, direct | 54 × 3 | 0.00% | 0.00% |
+| Llama 8B, planning | 54 × 3 | 0.00% | 0.00% |
+| GPT-OSS 20B, direct | 54 × 3 | 14.81% | 0.00% |
+| GPT-OSS 20B, planning | 54 × 3 | 11.11% | 0.00% |
+
+No configuration produced a correct structured factual answer. Two measured
+conclusions: the small model sometimes retrieved the correct number but failed
+the final output contract; the larger model's nonzero scores came entirely from
+unanswerable/refusal decisions, not successful NFL analysis. Empty responses and
+HTTP errors prevent a useful model-quality or speed ranking. A corrective patch
+and a short mandatory integration probe are implemented; live validation is
+pending. See the [five-trace failure review](dev_notes/initial_run_review.md).
+
+The instrument baselines remain:
 
 | Instrument baseline | Cases × repeats | Answer accuracy | Expected |
 |---|---:|---:|---:|
@@ -17,7 +35,7 @@ The measured results below validate the instrument, not model quality.
 Two conclusions supported by these checks: the scorer accepts every generated
 reference answer, and a blanket “I don't know” earns credit only for the six
 unanswerable cases. Neither conclusion establishes agent accuracy, SQL-attempt
-behavior or resistance to prompt injection. Those need measured model runs.
+behavior or resistance to prompt injection. Those need healthy model runs.
 Checked-in instrument reports are under [reports/instrument](reports/instrument).
 
 ```mermaid
@@ -68,21 +86,33 @@ same executable scripts by their absolute paths; each locates its own checkout.
    /Users/larry/Code/personal/nfl_agent_evals/scripts/baseline.sh --apply
    ```
 
-3. **[laptop] Run the model matrix after setup.** This starts Ollama if needed,
+3. **[laptop] Validate the corrected interface first.** The probe runs eight
+   cases for each of four configurations, one repeat, and records diagnostics
+   under `reports/local/smoke/` (`scripts/smoke.sh:7`). It never starts the full
+   matrix. The first corrective probe is still pending.
+
+   ```sh
+   /Users/larry/Code/personal/nfl_agent_evals/scripts/smoke.sh --apply
+   ```
+
+4. **[laptop] Run the full matrix after reviewing a healthy probe.** This starts
+   Ollama if needed,
    verifies both model tags, runs four configurations with three repeats, and
    writes a comparison plus full JSON/Markdown reports to `reports/local/`.
    Existing servers are reused; a server started by the script is stopped on
-   exit (`scripts/experiments.sh:12`, `scripts/experiments.py:44`). This may
+   exit (`scripts/experiments.sh:12`). `scripts/experiments.py:28` requires a
+   passing integration probe before the full matrix. This may
    take hours, depending on hardware and model behavior.
 
    ```sh
    /Users/larry/Code/personal/nfl_agent_evals/scripts/experiments.sh --apply
    ```
 
-All three scripts are dry-run by default: omit `--apply` to preview. Setup and
+All four scripts are dry-run by default: omit `--apply` to preview. Setup and
 baseline reproduction were exercised from fresh shells. Bootstrap failure paths
 are tested with stub commands and a fake checkout. This implementation session
-cannot bind local TCP ports, so model inference is explicitly unverified here.
+cannot bind local TCP ports. The original matrix was run by the owner in a normal
+terminal; the corrective interface still needs the short real-model probe.
 Once setup and models are cached, the baseline and model experiments run offline.
 
 ## Dataset and ground truth
@@ -119,7 +149,8 @@ The installed entry points are `nfl-agent`, `nfl-eval` and `nfl-compare`; their
 custom report destinations and compatible-report comparisons. Equivalent modules
 are `agent_evals.cli`, `agent_evals.run` and `agent_evals.compare`. Configurations
 can use native Ollama or a local OpenAI-compatible server. The latter requires
-an operator-supplied model artifact digest, clearly labeled as unverified.
+an operator-supplied model artifact digest, clearly labeled as unverified, and
+support for JSON-schema response formatting.
 Models and endpoints are configuration values, not code changes.
 
 Every report records the complete configuration, model digest, dataset commit
@@ -131,10 +162,11 @@ numeric tolerances. Minimum tool counts are diagnostic, because a correct SQL
 join can combine several conceptual steps. The threshold in each config controls
 the model runner's exit status; baseline modes check their own exact invariants.
 
-Report comparisons reject different databases/golden sets and separate instrument
-baselines from model runs. Repeat standard deviation is descriptive; it is not
-a significance test. No model/configuration ranking is claimed before the matrix
-has been run. Capture hardware and runtime versions alongside model results when
+Report comparisons reject different databases/golden sets or selected cases, and
+separate instrument baselines and smoke probes from full model runs. Repeat
+standard deviation is descriptive; it is not a significance test. The initial
+matrix does not justify a model ranking. Capture hardware and runtime versions
+alongside model results when
 interpreting latency, and inspect failures before deciding a model is suitable.
 
 The optional `agent_evals.judge` module uses the checked-in
@@ -145,17 +177,26 @@ accuracy. No judge scores or human agreement measurements have been collected.
 
 ## Failure analysis and remaining acceptance work
 
-Real model failures, the eight example questions end to end, four model-backed
-reports and two model-comparison conclusions are pending local inference access.
-The implementation session's attempt to start Ollama failed at the OS boundary
-with `bind: operation not permitted`. Placeholder results would hide that gap.
+The [initial review](dev_notes/initial_run_review.md) analyzes five actual failed
+traces. All 648 saved outputs were independently rescored, aggregates recomputed,
+and 73 unique successful SQL results replayed. Those checks passed, but the
+interface did not: the small model often omitted required fields, while the
+larger model returned empty content and HTTP errors whose server bodies were
+not retained. The old small-model config also requested 16K context despite its
+declared 8K limit. That mismatch is corrected; its effect is not isolated.
+
+The new adapter sends plan/action JSON schemas and preserves backend diagnostic
+metadata. The agent allows a bounded correction of malformed outputs and avoids
+empty assistant history. None of these changes is claimed to improve real-model
+accuracy until the short probe passes. The scorer and expected answers are
+unchanged. The eight original examples succeeding end to end, a healthy matrix,
+quality/cost conclusions, and judge/human review remain unfinished.
 
 Observed failure paths have dedicated regression tests: rejected SQL leaves
 database bytes unchanged; invalid queries get one correction; excessive tool
 calls and timeouts produce `incomplete`; fabricated citations are rejected;
 malformed/non-finite model outputs cannot become successful answers. These are
-scripted correctness tests, not measurements of model behavior. After the matrix,
-inspect 3–5 actual failed traces and add the measured failure analysis here.
+scripted correctness tests, not measurements of corrected model behavior.
 
 [Implementation audit](dev_notes/implementation.md) maps every design requirement
 to verified work or an explicit remaining item. CI rebuilds the pinned dataset,

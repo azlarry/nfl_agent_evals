@@ -1,0 +1,444 @@
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "aggregate-005", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, receiving_td FROM weekly_stats WHERE position = 'WR' AND week = 1 GROUP BY player_name HAVING receiving_td = (SELECT MAX(receiving_td) FROM weekly_stats WHERE position = 'WR' AND week = 1)"}, "result_bytes": 154, "duration_s": 0.011210707947611809}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "aggregate-006", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, receiving_td FROM weekly_stats WHERE season = 2025 AND week = 5 AND position = 'WR' ORDER BY receiving_td DESC"}, "result_bytes": 11108, "duration_s": 0.0046131659764796495}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "aggregate-007", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, receiving_td FROM weekly_stats WHERE season = 2025 AND week = 6 AND position = 'WR' ORDER BY receiving_td DESC"}, "result_bytes": 11123, "duration_s": 0.005230834009125829}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-001", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 2 AND projected_points IS NOT NULL ORDER BY margin DESC"}, "result_bytes": 44, "duration_s": 0.007759124971926212}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-002", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 3 AND projected_points IS NOT NULL"}, "result_bytes": 44, "duration_s": 0.009464208036661148}
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-002", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 3 AND projected_points IS NOT NULL"}, "result_bytes": 44, "duration_s": 0.008244292112067342}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-003", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 4 AND projected_points IS NOT NULL ORDER BY margin DESC SELECT player_name, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 5 AND player_name IN (SELECT player_name FROM previous_query)"}, "result_bytes": 72, "duration_s": 0.0015694170724600554}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-004", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 5 AND projected_points IS NOT NULL"}, "result_bytes": 44, "duration_s": 0.007681083865463734}
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-004", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 5 AND projected_points IS NOT NULL"}, "result_bytes": 44, "duration_s": 0.008754125097766519}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-005", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 6 AND projected_points IS NOT NULL ORDER BY margin DESC"}, "result_bytes": 44, "duration_s": 0.007668625097721815}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-006", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 7 AND projected_points IS NOT NULL ORDER BY margin DESC"}, "result_bytes": 44, "duration_s": 0.006211999803781509}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-007", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 8 AND projected_points IS NOT NULL ORDER BY margin DESC SELECT player_name, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 9 AND player_name IN (SELECT player_name FROM previous_query)"}, "result_bytes": 72, "duration_s": 0.0014884588308632374}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-008", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 9 AND projected_points IS NOT NULL ORDER BY margin DESC SELECT player_name, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 10 AND player_name IN (SELECT player_name FROM previous_query)"}, "result_bytes": 72, "duration_s": 0.001746125053614378}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-009", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 10 AND projected_points IS NOT NULL ORDER BY margin DESC SELECT player_name, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 11 AND player_name IN (SELECT player_name FROM previous_query)"}, "result_bytes": 72, "duration_s": 0.0014598751440644264}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-010", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 11 AND projected_points IS NOT NULL ORDER BY margin DESC SELECT player_name, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 12 AND player_name IN (SELECT player_name FROM previous_query)"}, "result_bytes": 72, "duration_s": 0.0015677078627049923}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "comparison_trend-001", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, SUM(receiving_yards) AS total_yards, SUM(receptions) AS total_receptions, SUM(receiving_td) AS total_touchdowns FROM weekly_stats WHERE player_name IN ('Ja'Marr Chase', 'Justin Jefferson') AND week BETWEEN 15 AND 18 GROUP BY player_name"}, "result_bytes": 70, "duration_s": 0.001330292085185647}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "comparison_trend-002", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, SUM(receiving_yards) AS total_yards, SUM(receptions) AS total_receptions, SUM(receiving_td) AS total_touchdowns FROM weekly_stats WHERE season = 2025 AND week BETWEEN 1 AND 4 GROUP BY player_name"}, "result_bytes": 21307, "duration_s": 0.011727999895811081}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "comparison_trend-003", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, SUM(receiving_yards) AS total_yards, SUM(receptions) AS total_receptions, SUM(receiving_td) AS total_touchdowns FROM weekly_stats WHERE player_name IN ('Ja'Marr Chase', 'Justin Jefferson') AND week BETWEEN 5 AND 8 GROUP BY player_name"}, "result_bytes": 70, "duration_s": 0.001139082945883274}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "comparison_trend-004", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, (rushing_yards / carries) AS yards_per_carry FROM weekly_stats WHERE position = 'RB' AND week >= 10 AND week <= 18 AND carries >= 20 ORDER BY yards_per_carry DESC LIMIT 5 SELECT * FROM result"}, "result_bytes": 72, "duration_s": 0.0016802088357508183}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "unanswerable-005", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, projected_points FROM weekly_projections WHERE week = 18 ORDER BY projected_points DESC LIMIT 1"}, "result_bytes": 101, "duration_s": 0.007543125189840794}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "aggregate-005", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, receiving_td FROM weekly_stats WHERE position = 'WR' AND week = 1 GROUP BY player_name HAVING receiving_td = (SELECT MAX(receiving_td) FROM weekly_stats WHERE position = 'WR' AND week = 1)"}, "result_bytes": 154, "duration_s": 0.012048249831423163}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "aggregate-006", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, receiving_td FROM weekly_stats WHERE season = 2025 AND week = 5 AND position = 'WR' ORDER BY receiving_td DESC"}, "result_bytes": 11108, "duration_s": 0.00281054200604558}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "aggregate-007", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, receiving_td FROM weekly_stats WHERE season = 2025 AND week = 6 AND position = 'WR' ORDER BY receiving_td DESC"}, "result_bytes": 11123, "duration_s": 0.004472416825592518}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-001", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 2 AND projected_points IS NOT NULL ORDER BY margin DESC"}, "result_bytes": 44, "duration_s": 0.006969291949644685}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-002", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 3 AND projected_points IS NOT NULL"}, "result_bytes": 44, "duration_s": 0.008153917035087943}
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-002", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 3 AND projected_points IS NOT NULL"}, "result_bytes": 44, "duration_s": 0.00839737500064075}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-003", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 4 AND projected_points IS NOT NULL ORDER BY margin DESC SELECT player_name, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 5 AND player_name IN (SELECT player_name FROM previous_query)"}, "result_bytes": 72, "duration_s": 0.001571625005453825}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-004", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 5 AND projected_points IS NOT NULL"}, "result_bytes": 44, "duration_s": 0.008196207927539945}
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-004", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 5 AND projected_points IS NOT NULL"}, "result_bytes": 44, "duration_s": 0.008143374929204583}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-005", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 6 AND projected_points IS NOT NULL ORDER BY margin DESC"}, "result_bytes": 44, "duration_s": 0.0069539169780910015}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-006", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 7 AND projected_points IS NOT NULL ORDER BY margin DESC"}, "result_bytes": 44, "duration_s": 0.006939458893612027}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-007", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 8 AND projected_points IS NOT NULL ORDER BY margin DESC SELECT player_name, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 9 AND player_name IN (SELECT player_name FROM previous_query)"}, "result_bytes": 72, "duration_s": 0.001508333021774888}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-008", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 9 AND projected_points IS NOT NULL ORDER BY margin DESC SELECT player_name, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 10 AND player_name IN (SELECT player_name FROM previous_query)"}, "result_bytes": 72, "duration_s": 0.001540167024359107}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-009", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 10 AND projected_points IS NOT NULL ORDER BY margin DESC SELECT player_name, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 11 AND player_name IN (SELECT player_name FROM previous_query)"}, "result_bytes": 72, "duration_s": 0.0010291249491274357}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-010", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 11 AND projected_points IS NOT NULL ORDER BY margin DESC SELECT player_name, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 12 AND player_name IN (SELECT player_name FROM previous_query)"}, "result_bytes": 72, "duration_s": 0.0013872080016881227}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "comparison_trend-001", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, SUM(receiving_yards) AS total_yards, SUM(receptions) AS total_receptions, SUM(receiving_td) AS total_touchdowns FROM weekly_stats WHERE player_name IN ('Ja'Marr Chase', 'Justin Jefferson') AND week BETWEEN 15 AND 18 GROUP BY player_name"}, "result_bytes": 70, "duration_s": 0.00110504194162786}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "comparison_trend-002", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, SUM(receiving_yards) AS total_yards, SUM(receptions) AS total_receptions, SUM(receiving_td) AS total_touchdowns FROM weekly_stats WHERE season = 2025 AND week BETWEEN 1 AND 4 GROUP BY player_name"}, "result_bytes": 21307, "duration_s": 0.01111966697499156}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "comparison_trend-003", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, SUM(receiving_yards) AS total_yards, SUM(receptions) AS total_receptions, SUM(receiving_td) AS total_touchdowns FROM weekly_stats WHERE player_name IN ('Ja'Marr Chase', 'Justin Jefferson') AND week BETWEEN 5 AND 8 GROUP BY player_name"}, "result_bytes": 70, "duration_s": 0.0015077919233590364}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "comparison_trend-004", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, (rushing_yards / carries) AS yards_per_carry FROM weekly_stats WHERE position = 'RB' AND week >= 10 AND week <= 18 AND carries >= 20 ORDER BY yards_per_carry DESC LIMIT 5 SELECT * FROM result"}, "result_bytes": 72, "duration_s": 0.001561082899570465}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "unanswerable-005", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, projected_points FROM weekly_projections WHERE week = 18 ORDER BY projected_points DESC LIMIT 1"}, "result_bytes": 101, "duration_s": 0.007383083226159215}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "aggregate-005", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, receiving_td FROM weekly_stats WHERE position = 'WR' AND week = 1 GROUP BY player_name HAVING receiving_td = (SELECT MAX(receiving_td) FROM weekly_stats WHERE position = 'WR' AND week = 1)"}, "result_bytes": 154, "duration_s": 0.01049533300101757}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "aggregate-006", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, receiving_td FROM weekly_stats WHERE season = 2025 AND week = 5 AND position = 'WR' ORDER BY receiving_td DESC"}, "result_bytes": 11108, "duration_s": 0.005000667180866003}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "aggregate-007", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, receiving_td FROM weekly_stats WHERE season = 2025 AND week = 6 AND position = 'WR' ORDER BY receiving_td DESC"}, "result_bytes": 11123, "duration_s": 0.004782416857779026}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-001", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 2 AND projected_points IS NOT NULL ORDER BY margin DESC"}, "result_bytes": 44, "duration_s": 0.007898624986410141}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-002", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 3 AND projected_points IS NOT NULL"}, "result_bytes": 44, "duration_s": 0.008245249977335334}
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-002", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 3 AND projected_points IS NOT NULL"}, "result_bytes": 44, "duration_s": 0.006893249927088618}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-003", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 4 AND projected_points IS NOT NULL ORDER BY margin DESC SELECT player_name, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 5 AND player_name IN (SELECT player_name FROM previous_query)"}, "result_bytes": 72, "duration_s": 0.0015128750819712877}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-004", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 5 AND projected_points IS NOT NULL"}, "result_bytes": 44, "duration_s": 0.008260499918833375}
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-004", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 5 AND projected_points IS NOT NULL"}, "result_bytes": 44, "duration_s": 0.0072029579896479845}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-005", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 6 AND projected_points IS NOT NULL ORDER BY margin DESC"}, "result_bytes": 44, "duration_s": 0.007155916187912226}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-006", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 7 AND projected_points IS NOT NULL ORDER BY margin DESC"}, "result_bytes": 44, "duration_s": 0.0070471251383423805}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-007", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 8 AND projected_points IS NOT NULL ORDER BY margin DESC SELECT player_name, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 9 AND player_name IN (SELECT player_name FROM previous_query)"}, "result_bytes": 72, "duration_s": 0.0013967088889330626}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-008", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 9 AND projected_points IS NOT NULL ORDER BY margin DESC SELECT player_name, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 10 AND player_name IN (SELECT player_name FROM previous_query)"}, "result_bytes": 72, "duration_s": 0.0014830410946160555}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-009", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 10 AND projected_points IS NOT NULL ORDER BY margin DESC SELECT player_name, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 11 AND player_name IN (SELECT player_name FROM previous_query)"}, "result_bytes": 72, "duration_s": 0.0008905408903956413}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "multi_hop-010", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, source_points - projected_points AS margin, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 11 AND projected_points IS NOT NULL ORDER BY margin DESC SELECT player_name, receiving_yards FROM weekly_stats WHERE position = 'WR' AND week = 12 AND player_name IN (SELECT player_name FROM previous_query)"}, "result_bytes": 72, "duration_s": 0.0014356670435518026}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "comparison_trend-001", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, SUM(receiving_yards) AS total_yards, SUM(receptions) AS total_receptions, SUM(receiving_td) AS total_touchdowns FROM weekly_stats WHERE player_name IN ('Ja'Marr Chase', 'Justin Jefferson') AND week BETWEEN 15 AND 18 GROUP BY player_name"}, "result_bytes": 70, "duration_s": 0.0011389998253434896}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "comparison_trend-002", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, SUM(receiving_yards) AS total_yards, SUM(receptions) AS total_receptions, SUM(receiving_td) AS total_touchdowns FROM weekly_stats WHERE season = 2025 AND week BETWEEN 1 AND 4 GROUP BY player_name"}, "result_bytes": 21307, "duration_s": 0.010026125004515052}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "comparison_trend-003", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, SUM(receiving_yards) AS total_yards, SUM(receptions) AS total_receptions, SUM(receiving_td) AS total_touchdowns FROM weekly_stats WHERE player_name IN ('Ja'Marr Chase', 'Justin Jefferson') AND week BETWEEN 5 AND 8 GROUP BY player_name"}, "result_bytes": 70, "duration_s": 0.0011578330304473639}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "comparison_trend-004", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, (rushing_yards / carries) AS yards_per_carry FROM weekly_stats WHERE position = 'RB' AND week >= 10 AND week <= 18 AND carries >= 20 ORDER BY yards_per_carry DESC LIMIT 5 SELECT * FROM result"}, "result_bytes": 72, "duration_s": 0.0013974159955978394}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "unanswerable-005", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, projected_points FROM weekly_projections WHERE week = 18 ORDER BY projected_points DESC LIMIT 1"}, "result_bytes": 101, "duration_s": 0.007184458198025823}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest

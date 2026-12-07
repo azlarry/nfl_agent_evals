@@ -1,0 +1,70 @@
+{
+  "reports": [
+    {
+      "name": "large-direct",
+      "records": 162,
+      "code": {
+        "sha": "d5f8aa9192ab4bc3502ce773dad55e103d889fe6",
+        "dirty": false
+      },
+      "score_recomputation": "passed",
+      "aggregate_recomputation": "passed",
+      "accuracy": 0.14814814814814814,
+      "correct_factual_records": 0
+    },
+    {
+      "name": "large-planning",
+      "records": 162,
+      "code": {
+        "sha": "d5f8aa9192ab4bc3502ce773dad55e103d889fe6",
+        "dirty": false
+      },
+      "score_recomputation": "passed",
+      "aggregate_recomputation": "passed",
+      "accuracy": 0.1111111111111111,
+      "correct_factual_records": 0
+    },
+    {
+      "name": "small-direct",
+      "records": 162,
+      "code": {
+        "sha": "d5f8aa9192ab4bc3502ce773dad55e103d889fe6",
+        "dirty": false
+      },
+      "score_recomputation": "passed",
+      "aggregate_recomputation": "passed",
+      "accuracy": 0.0,
+      "correct_factual_records": 0
+    },
+    {
+      "name": "small-planning",
+      "records": 162,
+      "code": {
+        "sha": "d5f8aa9192ab4bc3502ce773dad55e103d889fe6",
+        "dirty": false
+      },
+      "score_recomputation": "passed",
+      "aggregate_recomputation": "passed",
+      "accuracy": 0.0,
+      "correct_factual_records": 0
+    }
+  ],
+  "files": {
+    "large-direct-model-20261207T203322564054Z.json": "60295e2348497851af9aa8a58f9ca9e434e15bd9898ef49e74f0a1cdb0ed41fa",
+    "large-direct-model-20261207T203322564054Z.md": "9f8f2af85203bc9b506f1a35e972be093d0bac82302bd733d6567f748a4bec63",
+    "large-direct-model-20261207T203322564054Z.tools.jsonl": "e2b29812e30661c19297bf3404e172ae29b0ddeacf5ec99f5115fccc9d9fada6",
+    "large-planning-model-20261207T211243791845Z.json": "59b6428d53ba90626031940a47936b6883b72b6953b1661a5e3b088d0cbbc523",
+    "large-planning-model-20261207T211243791845Z.md": "859286a6aade0c84d9c46110c0e9d4e9d65b1700b097558dac3761cdeb24e555",
+    "large-planning-model-20261207T211243791845Z.tools.jsonl": "76ecbee537ddae516eeb1a153858295998bbafe6046b4c5bd4e64ab1ee30f2a3",
+    "small-direct-model-20261207T200221409815Z.json": "c041ad1da04effa8910183f5b23701b7a37b6ac1a4f2a33c462baaf879fe2c7b",
+    "small-direct-model-20261207T200221409815Z.md": "f3d693bab3c3b13d68db38ecf4c6d41e9e5582424f6aa41075522484f3293ea2",
+    "small-direct-model-20261207T200221409815Z.tools.jsonl": "f217c2e17f802adacafb722f24fdc1d76a9d53d724baa5e92c48722d59ef1e9b",
+    "small-planning-model-20261207T202102615139Z.json": "1af3d0d8614918cba967f6622759204d2daaaa64538f8b6444c44e76e3228e5f",
+    "small-planning-model-20261207T202102615139Z.md": "899a5054febe79572941eb72ab928bc9de8de71d49ad8d3534e3b838ffa9a27b",
+    "small-planning-model-20261207T202102615139Z.tools.jsonl": "76c409788bb3947ddce01bf13b5f52e3590eae84484ad35b9c7f37f37fd4b232",
+    "comparison.md": "6d529354312538bd03286521325679ea1d61059ebdfd0c360ef901237d4fc1b9"
+  },
+  "note": "Initial integration run, not evidence for model adoption or speed ranking.",
+  "unique_successful_sql_results_replayed": 73,
+  "records_rescored": 648
+}

@@ -20,7 +20,7 @@ class Config:
     row_cap: int = 200
     query_timeout_s: float = 2
     accuracy_threshold: float = 0.5
-    context_window: int = 16384
+    context_window: int = 8192
     max_output_tokens: int = 2048
     seed: int = 42
 

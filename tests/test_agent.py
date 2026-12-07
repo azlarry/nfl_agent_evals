@@ -12,7 +12,7 @@ class ScriptedModel:
         self.messages = []
         self.delay = delay
 
-    async def chat(self, messages):
+    async def chat(self, messages, schema=None):
         self.messages = list(messages)
         await asyncio.sleep(self.delay)
         response = next(self.responses)
@@ -132,3 +132,54 @@ def test_invalid_json_budget(db):
     )
     assert result["output"]["status"] == "incomplete"
     assert result["steps"] == 0
+
+
+def test_recorded_partial_final_is_repaired_without_fabricating_values(db):
+    sql = "SELECT COUNT(*) count FROM weekly_stats"
+    model = ScriptedModel(
+        [
+            {"tool": "query_stats", "arguments": {"sql": sql}},
+            {
+                "answer": "There are three players."
+            },  # Same missing-fields failure as run 1.
+            final(sql),
+        ]
+    )
+    result = asyncio.run(
+        run_agent("Count", Config("test", "fake", planning=False), model, Tools(db))
+    )
+    assert result["output"] == final(sql)
+    assert result["steps"] == 1
+    assert {"node": "repair", "issue": "output_contract"} in result["trace"]
+
+
+def test_empty_content_is_recorded_but_not_replayed_as_an_assistant_turn(db):
+    unknown = {
+        "answer": "No snaps data",
+        "values": {},
+        "status": "cannot_answer",
+        "citations": [],
+    }
+    model = ScriptedModel(["", unknown])
+    result = asyncio.run(
+        run_agent("Snaps?", Config("test", "fake", planning=False), model, Tools(db))
+    )
+    assert result["output"] == unknown
+    assert result["trace"][0]["response"] == ""
+    assert not any(
+        m["role"] == "assistant" and not m["content"] for m in model.messages
+    )
+
+
+def test_repair_budget_does_not_accept_repeated_partial_answers(db):
+    partial = {"answer": "Three players"}
+    result = asyncio.run(
+        run_agent(
+            "Count",
+            Config("test", "fake", planning=False),
+            ScriptedModel([partial, partial]),
+            Tools(db),
+        )
+    )
+    assert result["output"]["status"] == "incomplete"
+    assert result["output"]["answer"] == "Invalid tool/output contract"

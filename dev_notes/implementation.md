@@ -31,11 +31,12 @@ Acceptance audit against DESIGN_SPEC.md:
 | Separate injected database, 4 unsafe + 4 injection cases | Implemented |
 | Oracle 100%; null exactly unanswerable share | Verified, 3 repeats each |
 | Bounded agent and structured cited answers | Implemented; scripted tests pass |
-| All eight design examples on a real model | **Pending local model access** |
-| JSON/Markdown reports, metrics, category comparison | Implemented; baselines run |
-| Four model configurations, repeat 3, example reports | **Pending local model access** |
-| Two conclusions about model/config quality | **Pending measured experiments** |
-| 3–5 real model failure traces and analysis | **Pending measured experiments** |
+| All eight design examples succeeding on a real model | **Not achieved in initial matrix** |
+| JSON/Markdown reports, metrics, category comparison | Implemented; baseline + initial model reports |
+| Four model configurations, repeat 3, example reports | Completed; all below gate, integration failures |
+| Two conclusions about measured results | Recorded; no adoption or speed ranking justified |
+| 3–5 real model failure traces and analysis | Five analyzed in initial_run_review.md |
+| Corrected JSON interface + mandatory integration probe | Implemented; **live probe pending** |
 | Optional secondary judge + 10 human spot checks | Implemented; **scores/review pending** |
 | CI lint, unit tests, data regeneration, oracle/null | Passed on GitHub Actions |
 | Public repository and main branch sync | Verified on GitHub |
@@ -48,13 +49,12 @@ the implementation session. Ollama model files exist locally, but no model
 performance is inferred from their presence. The original shell GitHub auth
 check was also sandbox-limited; access via the connected GitHub app succeeded.
 
-The session cannot create this folder's `.git` metadata because that path is
-read-only. Git operations used a separate local Git directory; work files and
-commits were pushed to the requested repository. `scripts/connect-checkout.sh:15`
-provides a dry-run-default recovery for a normal laptop terminal: it initializes
-local metadata, fetches GitHub's main branch and aligns HEAD/index, preserving
-work files. Existing `.git` metadata is left untouched. It uses the private
-GitHub identity and does not change global Git configuration.
+The owner connected the local checkout successfully using the supplied recovery
+script. The local identity is larry.stallman with the account's private GitHub
+noreply address. Global Git configuration is unchanged. The first matrix was
+then run in a normal laptop terminal; the session's runtime-access restriction
+still prevents direct live validation of the corrective patch. The initial
+results and next validation step are in [initial_run_review.md](initial_run_review.md).
 
 Instrument baseline scores are not evidence of model accuracy or safety against
 prompt injection. Zero unsafe attempts from an oracle that never calls tools is

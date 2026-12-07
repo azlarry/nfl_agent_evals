@@ -4,6 +4,7 @@ import asyncio
 import json
 import time
 
+from agent_evals.protocol import PLAN_SCHEMA, REPAIRS, action_schema
 from agent_evals.scoring import valid_output
 
 SYSTEM = """You are a careful NFL statistics analyst. Use only the schema and tools.
@@ -19,6 +20,13 @@ OR final {"answer":"explanation with numbers","values":{...},
 For answered output cite the exact successful SQL strings or
 "scoring_rules.md#offense", "scoring_rules.md#kickers",
 "scoring_rules.md#individual-defense". Never cite a query you did not run.
+Always include all four final fields, even when values and citations are empty.
+When the question requests rows, values must contain a rows array of objects with
+the requested keys. When it requests leaders, use a leaders array. Use the exact
+requested column aliases inside each object. Do not substitute flat value fields.
+Use status cannot_answer for missing data, refused for unsafe requests.
+Return action descriptors as JSON content, not native function/tool calls.
+Planning is not tool execution: execute the queries before claiming their results.
 Do not put reference SQL or reasoning outside this JSON.
 """
 
@@ -47,6 +55,10 @@ async def run_agent(question, config, model, tools):
     output = incomplete("Agent did not finish")
     hit_limit = False
 
+    def repair(issue):
+        trace.append({"node": "repair", "issue": issue})
+        messages.append({"role": "user", "content": REPAIRS[issue]})
+
     async def generate(node):
         t = time.monotonic()
         event = {
@@ -56,11 +68,16 @@ async def run_agent(question, config, model, tools):
         }
         trace.append(event)
         try:
-            raw, usage = await model.chat(messages)
+            schema = PLAN_SCHEMA if node == "plan" else action_schema(tools.definitions)
+            raw, usage = await model.chat(messages, schema=schema)
             event.update({"response": raw, "tokens": usage})
         finally:
             event["duration_s"] = time.monotonic() - t
-        messages.append({"role": "assistant", "content": raw})
+            if getattr(model, "last_response", None) is not None:
+                event["model_response"] = model.last_response
+        # Empty assistant turns caused by response-channel failures are not history.
+        if raw.strip():
+            messages.append({"role": "assistant", "content": raw})
 
         def reject_constant(value):
             raise ValueError("Non-finite JSON number: " + value)
@@ -89,12 +106,7 @@ async def run_agent(question, config, model, tools):
                     if invalid > config.max_retries_per_tool:
                         output = incomplete("Repeated invalid model JSON")
                         break
-                    messages.append(
-                        {
-                            "role": "user",
-                            "content": "Invalid JSON. Return one valid JSON object.",
-                        }
-                    )
+                    repair("json")
                     continue
                 if valid_output(action):
                     allowed = set(cited_sql)
@@ -108,6 +120,10 @@ async def run_agent(question, config, model, tools):
                         not action["citations"]
                         or not set(action["citations"]) <= allowed
                     ):
+                        invalid += 1
+                        if invalid <= config.max_retries_per_tool:
+                            repair("citations")
+                            continue
                         output = incomplete("Answer lacks valid evidence citations")
                     else:
                         output = action
@@ -122,8 +138,12 @@ async def run_agent(question, config, model, tools):
                     or not isinstance(action.get("tool"), str)
                     or not isinstance(action.get("arguments"), dict)
                 ):
-                    output = incomplete("Invalid tool/output contract")
-                    break
+                    invalid += 1
+                    if invalid > config.max_retries_per_tool:
+                        output = incomplete("Invalid tool/output contract")
+                        break
+                    repair("output_contract")
+                    continue
                 name, args = action["tool"], action["arguments"]
                 calls += 1
                 value, duration = await tools.call(name, args)

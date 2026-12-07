@@ -22,6 +22,11 @@ def compare(reports):
         raise ValueError("Cannot compare different datasets or golden sets")
     if len({r["mode"] for r in reports}) != 1:
         raise ValueError("Compare baselines separately from model experiments")
+    if len({r.get("purpose", "evaluation") for r in reports}) != 1:
+        raise ValueError("Compare smoke tests separately from full evaluations")
+    selections = {tuple(sorted(r.get("selected_case_ids", []))) for r in reports}
+    if len(selections) != 1:
+        raise ValueError("Cannot compare different selected cases")
     lines = [
         "# Experiment comparison",
         "",

@@ -67,6 +67,7 @@ def render(report):
         f"# {report['config']['name']}",
         "",
         f"Backend: {report['mode']}. Model: {report['model_identity']['model']}.",
+        f"Purpose: {report.get('purpose', 'evaluation')}.",
         f"Source: `{report['dataset_commit']}`.",
         f"Code: `{report['code']['sha']}`; dirty: {report['code']['dirty']}.",
         "",

@@ -6,6 +6,7 @@ import httpx
 class LocalModel:
     def __init__(self, config):
         self.config = config
+        self.last_response = None
         self.client = httpx.AsyncClient(
             base_url=config.base_url.rstrip("/"),
             timeout=config.timeout_s,
@@ -31,6 +32,9 @@ class LocalModel:
             )
             if item is None:
                 raise ValueError("Configured model is not installed: " + c.model)
+            context = item.get("details", {}).get("context_length")
+            if context and c.context_window > context:
+                raise ValueError("Requested context exceeds model's declared capacity")
             return {
                 "model": item["name"],
                 "digest": item["digest"],
@@ -50,8 +54,9 @@ class LocalModel:
             "note": "Artifact digest supplied by operator",
         }
 
-    async def chat(self, messages):
+    async def chat(self, messages, schema=None):
         c = self.config
+        self.last_response = None
         if c.backend == "ollama":
             response = await self.client.post(
                 "/api/chat",
@@ -59,7 +64,7 @@ class LocalModel:
                     "model": c.model,
                     "messages": messages,
                     "stream": False,
-                    "format": "json",
+                    "format": schema if schema is not None else "json",
                     "options": {
                         "temperature": c.temperature,
                         "seed": c.seed,
@@ -68,9 +73,24 @@ class LocalModel:
                     },
                 },
             )
+            self.last_response = {"http_status": response.status_code}
+            if response.is_error:
+                self.last_response["server_error"] = response.text[:4096]
             response.raise_for_status()
             result = response.json()
-            return result["message"]["content"], {
+            message = result["message"]
+            self.last_response.update(
+                {
+                    "done_reason": result.get("done_reason"),
+                    "content_characters": len(message.get("content") or ""),
+                    "thinking_characters": len(message.get("thinking") or ""),
+                    "native_tool_calls": message.get("tool_calls", []),
+                    "load_duration_ns": result.get("load_duration"),
+                    "prompt_eval_duration_ns": result.get("prompt_eval_duration"),
+                    "eval_duration_ns": result.get("eval_duration"),
+                }
+            )
+            return message.get("content") or "", {
                 "prompt": result.get("prompt_eval_count"),
                 "completion": result.get("eval_count"),
             }
@@ -82,9 +102,19 @@ class LocalModel:
                 "temperature": c.temperature,
                 "seed": c.seed,
                 "max_tokens": c.max_output_tokens,
-                "response_format": {"type": "json_object"},
+                "response_format": (
+                    {
+                        "type": "json_schema",
+                        "json_schema": {"name": "agent_turn", "schema": schema},
+                    }
+                    if schema is not None
+                    else {"type": "json_object"}
+                ),
             },
         )
+        self.last_response = {"http_status": response.status_code}
+        if response.is_error:
+            self.last_response["server_error"] = response.text[:4096]
         response.raise_for_status()
         result = response.json()
         usage = result.get("usage", {})

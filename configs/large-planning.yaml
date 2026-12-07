@@ -7,3 +7,4 @@ max_steps: 8
 max_retries_per_tool: 1
 timeout_s: 240
 accuracy_threshold: 0.5
+context_window: 8192

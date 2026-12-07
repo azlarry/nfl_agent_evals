@@ -11,7 +11,7 @@ fi
 mkdir -p "$ROOT/reports/local"
 if ! curl -fsS http://127.0.0.1:11434/api/tags >/dev/null 2>&1; then
   command -v ollama >/dev/null || { echo "Ollama is required" >&2; exit 1; }
-  ollama serve >"$ROOT/reports/local/ollama.log" 2>&1 &
+  ollama serve >>"$ROOT/reports/local/ollama.log" 2>&1 &
   SERVER_PID=$!
   trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
   READY=0
