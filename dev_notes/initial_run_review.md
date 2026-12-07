@@ -54,6 +54,10 @@ it does not receive the reference SQL, expected names/numbers or expected status
 
 ## Changes and limits
 
+The following describes the first corrective patch, `b87dc29`. Its live probe
+also failed; the confirmed native-tool mismatch and later correction are in
+[probe_review.md](probe_review.md) and [native_protocol_fix.md](native_protocol_fix.md).
+
 - `src/agent_evals/model.py:57` now sends the plan/action JSON schema to the
   server. Previously `format: json` requested valid JSON but did not constrain
   required fields. This follows [Ollama's structured-output interface](https://docs.ollama.com/capabilities/structured-outputs).

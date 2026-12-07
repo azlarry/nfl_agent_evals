@@ -170,10 +170,15 @@ async def run_agent(question, config, model, tools, values_schema=None):
                     trace.append({"node": "answer", "output": output})
                     break
                 # Legacy text actions remain supported; native calls are canonical.
-                if isinstance(action, dict) and isinstance(action.get("calls"), list):
+                if (
+                    phase == "act"
+                    and isinstance(action, dict)
+                    and isinstance(action.get("calls"), list)
+                ):
                     calls = action["calls"]
                 elif (
-                    isinstance(action, dict)
+                    phase == "act"
+                    and isinstance(action, dict)
                     and isinstance(action.get("tool"), str)
                     and isinstance(action.get("arguments"), dict)
                 ):

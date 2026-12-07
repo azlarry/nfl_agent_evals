@@ -12,7 +12,7 @@ SMOKE_CASES = {
 }
 
 
-def readiness_issues(report):
+def readiness_issues(report, case_ids=SMOKE_CASES):
     records = report["records"]
     issues = []
     anchor = [r for r in records if r["id"] == "lookup-001"]
@@ -28,7 +28,7 @@ def readiness_issues(report):
         for r in anchor
     ):
         issues.append("known-answer lookup lacks a successful SQL call")
-    if {r["id"] for r in records} != SMOKE_CASES:
+    if {r["id"] for r in records} != set(case_ids):
         issues.append("smoke set is incomplete")
     failures = []
     for record in records:
@@ -42,7 +42,15 @@ def readiness_issues(report):
                 "Invalid tool/output contract",
                 "Answer lacks valid evidence citations",
                 "Wall-clock timeout reached",
+                "Final answer violates schema or evidence",
+                "Repeated server tool-parser errors",
             }
+        )
+        protocol_failure |= any(
+            t["node"] == "tool"
+            and t.get("result", {}).get("error")
+            in {"Unknown tool name", "Invalid tool arguments"}
+            for t in record.get("trace", [])
         )
         if protocol_failure:
             failures.append(record["id"])

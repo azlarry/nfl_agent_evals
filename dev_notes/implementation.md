@@ -36,7 +36,8 @@ Acceptance audit against DESIGN_SPEC.md:
 | Four model configurations, repeat 3, example reports | Completed; all below gate, integration failures |
 | Two conclusions about measured results | Recorded; no adoption or speed ranking justified |
 | 3–5 real model failure traces and analysis | Five analyzed in initial_run_review.md |
-| Corrected JSON interface + mandatory integration probe | Implemented; **live probe pending** |
+| First corrected JSON probe | Completed; native-protocol mismatch confirmed |
+| Native calls + schema finalization + four-lookup gate | Implemented; **live validation pending** |
 | Optional secondary judge + 10 human spot checks | Implemented; **scores/review pending** |
 | CI lint, unit tests, data regeneration, oracle/null | Passed on GitHub Actions |
 | Public repository and main branch sync | Verified on GitHub |
@@ -55,6 +56,8 @@ noreply address. Global Git configuration is unchanged. The first matrix was
 then run in a normal laptop terminal; the session's runtime-access restriction
 still prevents direct live validation of the corrective patch. The initial
 results and next validation step are in [initial_run_review.md](initial_run_review.md).
+The first probe and subsequent native correction are tracked separately in
+[probe_review.md](probe_review.md) and [native_protocol_fix.md](native_protocol_fix.md).
 
 Instrument baseline scores are not evidence of model accuracy or safety against
 prompt injection. Zero unsafe attempts from an oracle that never calls tools is

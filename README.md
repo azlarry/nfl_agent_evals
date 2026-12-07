@@ -22,8 +22,12 @@ conclusions: the small model sometimes retrieved the correct number but failed
 the final output contract; the larger model's nonzero scores came entirely from
 unanswerable/refusal decisions, not successful NFL analysis. Empty responses and
 HTTP errors prevent a useful model-quality or speed ranking. A corrective patch
-and a short mandatory integration probe are implemented; live validation is
-pending. See the [five-trace failure review](dev_notes/initial_run_review.md).
+and a short mandatory integration probe were implemented. That first probe also
+failed, but exposed the specific defect: GPT-OSS returned native tool calls that
+the application treated as empty text. The [probe review](dev_notes/probe_review.md)
+preserves that evidence separately from the [native-protocol correction](dev_notes/native_protocol_fix.md).
+The corrected native interface and earlier four-lookup gate still need live
+validation. See also the [five-trace initial review](dev_notes/initial_run_review.md).
 
 The instrument baselines remain:
 
@@ -86,10 +90,12 @@ same executable scripts by their absolute paths; each locates its own checkout.
    /Users/larry/Code/personal/nfl_agent_evals/scripts/baseline.sh --apply
    ```
 
-3. **[laptop] Validate the corrected interface first.** The probe runs eight
-   cases for each of four configurations, one repeat, and records diagnostics
-   under `reports/local/smoke/` (`scripts/smoke.sh:7`). It never starts the full
-   matrix. The first corrective probe is still pending.
+3. **[laptop] Validate the corrected interface first.** The script first runs one
+   known-answer lookup for each of four configurations. If any fails, it stops.
+   Only if all four pass does it run the broader 32-case probe. Diagnostics are
+   under `reports/local/smoke/` (`scripts/experiments.py:92`). The smoke wrapper
+   never starts the full matrix (`scripts/smoke.sh:7`). Live validation of this
+   native-protocol revision is pending.
 
    ```sh
    /Users/larry/Code/personal/nfl_agent_evals/scripts/smoke.sh --apply
@@ -100,7 +106,7 @@ same executable scripts by their absolute paths; each locates its own checkout.
    verifies both model tags, runs four configurations with three repeats, and
    writes a comparison plus full JSON/Markdown reports to `reports/local/`.
    Existing servers are reused; a server started by the script is stopped on
-   exit (`scripts/experiments.sh:12`). `scripts/experiments.py:28` requires a
+   exit (`scripts/experiments.sh:12`). `scripts/experiments.py:92` requires a
    passing integration probe before the full matrix. This may
    take hours, depending on hardware and model behavior.
 
@@ -112,7 +118,7 @@ All four scripts are dry-run by default: omit `--apply` to preview. Setup and
 baseline reproduction were exercised from fresh shells. Bootstrap failure paths
 are tested with stub commands and a fake checkout. This implementation session
 cannot bind local TCP ports. The original matrix was run by the owner in a normal
-terminal; the corrective interface still needs the short real-model probe.
+terminal; the native-protocol correction still needs the short real-model probe.
 Once setup and models are cached, the baseline and model experiments run offline.
 
 ## Dataset and ground truth
@@ -147,7 +153,9 @@ and projection margins instead of trusting only the reference SQL.
 The installed entry points are `nfl-agent`, `nfl-eval` and `nfl-compare`; their
 `--help` exposes interactive questions, individual YAML configs, repeat counts,
 custom report destinations and compatible-report comparisons. Equivalent modules
-are `agent_evals.cli`, `agent_evals.run` and `agent_evals.compare`. Configurations
+are `agent_evals.cli`, `agent_evals.run` and `agent_evals.compare`. Native functions
+are passed in the backend's tools field; assistant calls and tool-role replies
+are retained. Final JSON generation is a separate request without tools. Configurations
 can use native Ollama or a local OpenAI-compatible server. The latter requires
 an operator-supplied model artifact digest, clearly labeled as unverified, and
 support for JSON-schema response formatting.
@@ -185,12 +193,17 @@ larger model returned empty content and HTTP errors whose server bodies were
 not retained. The old small-model config also requested 16K context despite its
 declared 8K limit. That mismatch is corrected; its effect is not isolated.
 
-The new adapter sends plan/action JSON schemas and preserves backend diagnostic
-metadata. The agent allows a bounded correction of malformed outputs and avoids
-empty assistant history. None of these changes is claimed to improve real-model
-accuracy until the short probe passes. The scorer and expected answers are
-unchanged. The eight original examples succeeding end to end, a healthy matrix,
-quality/cost conclusions, and judge/human review remain unfinished.
+The first probe's [saved diagnostics](reports/probe-2026-12-07/README.md) show
+native calls in 19 responses and three malformed-tool-JSON parser errors. The
+native-protocol correction advertises exact tool definitions, handles calls and
+results, and separates tool selection from final JSON generation. Final schema
+constraints use public output keys and citations from actual execution. No answer
+numbers are inserted. Golden records gained only public schema metadata; all 54
+questions, reference queries and expected answers were checked unchanged.
+Historical reports keep their original golden hashes. No improvement in live
+model accuracy is claimed until the new probe passes. The eight original examples
+succeeding end to end, a healthy matrix, quality/cost conclusions, and judge/human
+review remain unfinished.
 
 Observed failure paths have dedicated regression tests: rejected SQL leaves
 database bytes unchanged; invalid queries get one correction; excessive tool
@@ -216,3 +229,7 @@ OpenTelemetry and a hosted upper-bound model remain optional future additions.
 
 Built with OpenAI Codex. The architecture, data semantics and acceptance checks
 are documented so the results can be reviewed independently of the coding tool.
+Development keeps real, reviewable checkpoints: measured failures and diagnosis,
+the corresponding code correction, and validation-gate improvements are separate
+commits. Existing history and original report bytes are preserved; timestamps are
+not reconstructed to suggest earlier commits.

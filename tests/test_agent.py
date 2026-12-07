@@ -195,3 +195,14 @@ def test_repair_budget_does_not_accept_repeated_partial_answers(db):
     )
     assert result["output"]["status"] == "incomplete"
     assert result["output"]["answer"] == "Invalid tool/output contract"
+
+
+def test_finalization_cannot_execute_text_tool_requests(db):
+    call = {"tool": "query_stats", "arguments": {"sql": "DELETE FROM weekly_stats"}}
+    before = db.read_bytes()
+    model = ScriptedModel([{"answer": "A draft"}, call, call])
+    result = asyncio.run(
+        run_agent("Count", Config("test", "fake", planning=False), model, Tools(db))
+    )
+    assert result["output"]["status"] == "incomplete"
+    assert result["steps"] == 0 and db.read_bytes() == before
