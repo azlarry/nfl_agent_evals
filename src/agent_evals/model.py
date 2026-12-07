@@ -7,6 +7,7 @@ class LocalModel:
     def __init__(self, config):
         self.config = config
         self.last_response = None
+        self.last_message = None
         self.client = httpx.AsyncClient(
             base_url=config.base_url.rstrip("/"),
             timeout=config.timeout_s,
@@ -54,17 +55,38 @@ class LocalModel:
             "note": "Artifact digest supplied by operator",
         }
 
-    async def chat(self, messages, schema=None):
+    async def chat(self, messages, schema=None, tools=None):
         c = self.config
         self.last_response = None
+        self.last_message = None
+        native_tools = [
+            {
+                "type": "function",
+                "function": {
+                    "name": t["name"],
+                    "description": t.get("description", ""),
+                    "parameters": t["arguments"],
+                },
+            }
+            for t in tools or []
+        ]
+        tool_options = {"tools": native_tools} if native_tools else {}
+        output_format = (
+            {"format": schema}
+            if schema is not None
+            else {}
+            if native_tools
+            else {"format": "json"}
+        )
         if c.backend == "ollama":
             response = await self.client.post(
                 "/api/chat",
                 json={
                     "model": c.model,
+                    **tool_options,
                     "messages": messages,
                     "stream": False,
-                    "format": schema if schema is not None else "json",
+                    **output_format,
                     "options": {
                         "temperature": c.temperature,
                         "seed": c.seed,
@@ -79,6 +101,11 @@ class LocalModel:
             response.raise_for_status()
             result = response.json()
             message = result["message"]
+            self.last_message = {
+                "role": "assistant",
+                "content": message.get("content") or "",
+                "tool_calls": message.get("tool_calls", []),
+            }
             self.last_response.update(
                 {
                     "done_reason": result.get("done_reason"),
@@ -98,17 +125,22 @@ class LocalModel:
             "/v1/chat/completions",
             json={
                 "model": c.model,
+                **tool_options,
                 "messages": messages,
                 "temperature": c.temperature,
                 "seed": c.seed,
                 "max_tokens": c.max_output_tokens,
-                "response_format": (
+                **(
                     {
-                        "type": "json_schema",
-                        "json_schema": {"name": "agent_turn", "schema": schema},
+                        "response_format": {
+                            "type": "json_schema",
+                            "json_schema": {"name": "agent_turn", "schema": schema},
+                        }
                     }
                     if schema is not None
-                    else {"type": "json_object"}
+                    else {}
+                    if native_tools
+                    else {"response_format": {"type": "json_object"}}
                 ),
             },
         )
@@ -117,8 +149,15 @@ class LocalModel:
             self.last_response["server_error"] = response.text[:4096]
         response.raise_for_status()
         result = response.json()
+        message = result["choices"][0]["message"]
+        self.last_message = {
+            "role": "assistant",
+            "content": message.get("content") or "",
+            "tool_calls": message.get("tool_calls", []),
+        }
+        self.last_response["native_tool_calls"] = message.get("tool_calls", [])
         usage = result.get("usage", {})
-        return result["choices"][0]["message"]["content"], {
+        return message.get("content") or "", {
             "prompt": usage.get("prompt_tokens"),
             "completion": usage.get("completion_tokens"),
         }

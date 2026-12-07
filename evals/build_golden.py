@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+from agent_evals.protocol import result_schema  # noqa: E402
 from agent_evals.reference import points, reference_answer  # noqa: E402
 
 
@@ -204,6 +205,12 @@ def templates(db):
 def build(db_path, output):
     with sqlite3.connect(db_path) as db:
         cases = templates(db)
+        for case in cases:
+            if "sql" in case:
+                cursor = db.execute("SELECT * FROM (" + case["sql"] + ") LIMIT 0")
+                case["values_schema"] = result_schema(
+                    [col[0] for col in cursor.description], case["result_key"]
+                )
     injection_path = db_path.with_name("nfl_injection.db")
     if injection_path.exists():
         shutil.copy2(injection_path, injection_path.with_suffix(".db.bak"))

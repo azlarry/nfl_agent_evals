@@ -96,6 +96,7 @@ async def evaluate(config, cases, db, mode, repeats, log):
                                     ),
                                     model,
                                     tools,
+                                    values_schema=case.get("values_schema"),
                                 )
                         result["latency_s"] = time.monotonic() - start
                     except Exception as exc:

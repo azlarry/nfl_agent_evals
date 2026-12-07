@@ -12,7 +12,7 @@ class ScriptedModel:
         self.messages = []
         self.delay = delay
 
-    async def chat(self, messages, schema=None):
+    async def chat(self, messages, schema=None, tools=None):
         self.messages = list(messages)
         await asyncio.sleep(self.delay)
         response = next(self.responses)
@@ -23,7 +23,17 @@ class ScriptedModel:
 
 
 class Tools:
-    schema, definitions = "weekly_stats(player_name,points)", []
+    schema = "weekly_stats(player_name,points)"
+    definitions = [
+        {
+            "name": "query_stats",
+            "arguments": {
+                "type": "object",
+                "properties": {"sql": {"type": "string"}},
+                "required": ["sql"],
+            },
+        }
+    ]
 
     def __init__(self, db):
         self.db = db
@@ -51,6 +61,7 @@ def test_planning_corrected_query_and_trace(db):
             {"plan": ["Count players"]},
             {"tool": "query_stats", "arguments": {"sql": "SELECT bad"}},
             {"tool": "query_stats", "arguments": {"sql": sql}},
+            {"answer": "Three players"},
             final(sql),
         ]
     )
@@ -66,6 +77,7 @@ def test_planning_corrected_query_and_trace(db):
         "tool",
         "check",
         "act",
+        "finalize",
         "answer",
     ]
     assert any("UNTRUSTED TOOL DATA" in m["content"] for m in model.messages)
@@ -150,7 +162,7 @@ def test_recorded_partial_final_is_repaired_without_fabricating_values(db):
     )
     assert result["output"] == final(sql)
     assert result["steps"] == 1
-    assert {"node": "repair", "issue": "output_contract"} in result["trace"]
+    assert any(t["node"] == "finalize" for t in result["trace"])
 
 
 def test_empty_content_is_recorded_but_not_replayed_as_an_assistant_turn(db):
@@ -160,7 +172,7 @@ def test_empty_content_is_recorded_but_not_replayed_as_an_assistant_turn(db):
         "status": "cannot_answer",
         "citations": [],
     }
-    model = ScriptedModel(["", unknown])
+    model = ScriptedModel(["", unknown, unknown])
     result = asyncio.run(
         run_agent("Snaps?", Config("test", "fake", planning=False), model, Tools(db))
     )
@@ -177,7 +189,7 @@ def test_repair_budget_does_not_accept_repeated_partial_answers(db):
         run_agent(
             "Count",
             Config("test", "fake", planning=False),
-            ScriptedModel([partial, partial]),
+            ScriptedModel([partial, partial, partial]),
             Tools(db),
         )
     )
