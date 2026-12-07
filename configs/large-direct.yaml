@@ -1,0 +1,9 @@
+name: large-direct
+model: gpt-oss:20b
+backend: ollama
+planning: false
+temperature: 0
+max_steps: 8
+max_retries_per_tool: 1
+timeout_s: 240
+accuracy_threshold: 0.5

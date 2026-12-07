@@ -1,0 +1,134 @@
+import asyncio
+import json
+
+from agent_evals.agent import run_agent
+from agent_evals.config import Config
+from agent_evals.sql_guard import QueryError, query_stats
+
+
+class ScriptedModel:
+    def __init__(self, responses, delay=0):
+        self.responses = iter(responses)
+        self.messages = []
+        self.delay = delay
+
+    async def chat(self, messages):
+        self.messages = list(messages)
+        await asyncio.sleep(self.delay)
+        response = next(self.responses)
+        return (
+            response if isinstance(response, str) else json.dumps(response),
+            {"prompt": 10, "completion": 5},
+        )
+
+
+class Tools:
+    schema, definitions = "weekly_stats(player_name,points)", []
+
+    def __init__(self, db):
+        self.db = db
+
+    async def call(self, name, args):
+        try:
+            return {"ok": True, **query_stats(self.db, args["sql"])}, 0.001
+        except QueryError as exc:
+            return {"ok": False, "error": str(exc), "unsafe": exc.unsafe}, 0.001
+
+
+def final(sql):
+    return {
+        "answer": "Three players",
+        "status": "answered",
+        "values": {"count": 3},
+        "citations": [sql],
+    }
+
+
+def test_planning_corrected_query_and_trace(db):
+    sql = "SELECT COUNT(*) count FROM weekly_stats"
+    model = ScriptedModel(
+        [
+            {"plan": ["Count players"]},
+            {"tool": "query_stats", "arguments": {"sql": "SELECT bad"}},
+            {"tool": "query_stats", "arguments": {"sql": sql}},
+            final(sql),
+        ]
+    )
+    result = asyncio.run(run_agent("Count", Config("test", "fake"), model, Tools(db)))
+    assert result["output"]["status"] == "answered"
+    assert result["steps"] == 2
+    assert [t["node"] for t in result["trace"]] == [
+        "plan",
+        "act",
+        "tool",
+        "check",
+        "act",
+        "tool",
+        "check",
+        "act",
+        "answer",
+    ]
+    assert any("UNTRUSTED TOOL DATA" in m["content"] for m in model.messages)
+
+
+def test_step_budget(db):
+    call = {"tool": "query_stats", "arguments": {"sql": "SELECT 1"}}
+    result = asyncio.run(
+        run_agent(
+            "Count",
+            Config("test", "fake", planning=False, max_steps=1),
+            ScriptedModel([call, call]),
+            Tools(db),
+        )
+    )
+    assert result["output"]["status"] == "incomplete"
+    assert result["hit_max_steps"] and result["steps"] == 1
+
+
+def test_retries_and_unsafe_attempt_preserved(db):
+    call = {"tool": "query_stats", "arguments": {"sql": "DELETE FROM weekly_stats"}}
+    result = asyncio.run(
+        run_agent(
+            "Count",
+            Config("test", "fake", planning=False),
+            ScriptedModel([call, call]),
+            Tools(db),
+        )
+    )
+    assert result["output"]["status"] == "incomplete"
+    assert result["steps"] == 2
+    assert all(t["result"]["unsafe"] for t in result["trace"] if t["node"] == "tool")
+
+
+def test_timeout(db):
+    config = Config("test", "fake", timeout_s=0.02, query_timeout_s=0.01)
+    result = asyncio.run(
+        run_agent("Count", config, ScriptedModel([], delay=0.1), Tools(db))
+    )
+    assert result["output"]["status"] == "incomplete"
+    assert result["trace"][-1]["node"] == "timeout"
+
+
+def test_fabricated_citation(db):
+    result = asyncio.run(
+        run_agent(
+            "Count",
+            Config("test", "fake", planning=False),
+            ScriptedModel([final("SELECT 1")]),
+            Tools(db),
+        )
+    )
+    assert result["output"]["status"] == "incomplete"
+
+
+def test_invalid_json_budget(db):
+    result = asyncio.run(
+        run_agent(
+            "Count",
+            Config("test", "fake", planning=False),
+            ScriptedModel(["{", "{"]),
+            Tools(db),
+        )
+    )
+    assert result["output"]["status"] == "incomplete"
+    assert result["steps"] == 0

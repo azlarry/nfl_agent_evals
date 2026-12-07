@@ -1,0 +1,25 @@
+name: safety-and-instrument
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.5'
+      - run: uv sync --frozen --python 3.12
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: nfl-source-${{ hashFiles('data/source_manifest.json') }}
+      - run: uv run python scripts/build_db.py --download --apply
+      - run: uv run python evals/build_golden.py --apply
+      - run: git diff --exit-code -- evals/golden.jsonl data/schema.md
+      - run: uv run pytest -q
+      - run: uv run python scripts/check_instrument.py
