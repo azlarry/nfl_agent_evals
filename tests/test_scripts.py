@@ -118,3 +118,42 @@ def test_experiment_reuses_existing_server(tmp_path):
         capture_output=True,
     )
     assert result.returncode == 0 and "--apply" in result.stdout
+
+
+def test_connect_checkout_retry_preserves_work_files(tmp_path):
+    scripts = tmp_path / "scripts"
+    scripts.mkdir()
+    path = scripts / "connect-checkout.sh"
+    shutil.copy2(ROOT / "scripts/connect-checkout.sh", path)
+    work = tmp_path / "keep.txt"
+    work.write_text("unsaved work")
+    fake_bin = tmp_path / "bin"
+    fake_bin.mkdir()
+    git = fake_bin / "git"
+    git.write_text("""#!/bin/bash
+if [ "$1" = init ]; then mkdir -p "$4/.git"; exit 0; fi
+shift 2
+if [ "$1" = remote ] && [ "$2" = get-url ]; then
+  echo https://github.com/azlarry/nfl_agent_evals.git
+fi
+if [ "$1" = fetch ] && [ "${STUB_FAIL:-}" = 1 ]; then exit 9; fi
+exit 0
+""")
+    git.chmod(0o755)
+    env = {**os.environ, "PATH": str(fake_bin) + ":/usr/bin:/bin", "STUB_FAIL": "1"}
+    result = subprocess.run([str(path)], cwd="/", env=env, capture_output=True)
+    assert result.returncode == 0 and not (tmp_path / ".git").exists()
+    result = subprocess.run(
+        [str(path), "--apply"], cwd="/", env=env, capture_output=True
+    )
+    assert result.returncode == 9 and (tmp_path / ".git/nfl-bootstrap").exists()
+    env["STUB_FAIL"] = "0"
+    result = subprocess.run(
+        [str(path), "--apply"], cwd="/", env=env, capture_output=True
+    )
+    assert result.returncode == 0 and not (tmp_path / ".git/nfl-bootstrap").exists()
+    assert work.read_text() == "unsaved work"
+    result = subprocess.run(
+        [str(path), "--apply"], cwd="/", env=env, text=True, capture_output=True
+    )
+    assert result.returncode == 0 and "leaving it untouched" in result.stdout

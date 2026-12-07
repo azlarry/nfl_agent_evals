@@ -37,8 +37,9 @@ Acceptance audit against DESIGN_SPEC.md:
 | Two conclusions about model/config quality | **Pending measured experiments** |
 | 3–5 real model failure traces and analysis | **Pending measured experiments** |
 | Optional secondary judge + 10 human spot checks | Implemented; **scores/review pending** |
-| CI lint, unit tests, data regeneration, oracle/null | Workflow implemented; verify on GitHub |
-| Public repository, description/topics | Sync and metadata verification tracked at handoff |
+| CI lint, unit tests, data regeneration, oracle/null | Passed on GitHub Actions |
+| Public repository and main branch sync | Verified on GitHub |
+| Repository description/topics | Pending metadata edits |
 | Pin repository on personal profile | Requires profile UI; not claimed complete |
 
 Environment limits during initial implementation: direct shell operations cannot
@@ -46,6 +47,14 @@ bind or connect to local TCP ports, so Ollama cannot be started or queried from
 the implementation session. Ollama model files exist locally, but no model
 performance is inferred from their presence. The original shell GitHub auth
 check was also sandbox-limited; access via the connected GitHub app succeeded.
+
+The session cannot create this folder's `.git` metadata because that path is
+read-only. Git operations used a separate local Git directory; work files and
+commits were pushed to the requested repository. `scripts/connect-checkout.sh:15`
+provides a dry-run-default recovery for a normal laptop terminal: it initializes
+local metadata, fetches GitHub's main branch and aligns HEAD/index, preserving
+work files. Existing `.git` metadata is left untouched. It uses the private
+GitHub identity and does not change global Git configuration.
 
 Instrument baseline scores are not evidence of model accuracy or safety against
 prompt injection. Zero unsafe attempts from an oracle that never calls tools is

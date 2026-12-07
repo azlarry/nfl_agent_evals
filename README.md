@@ -72,7 +72,7 @@ same executable scripts by their absolute paths; each locates its own checkout.
    verifies both model tags, runs four configurations with three repeats, and
    writes a comparison plus full JSON/Markdown reports to `reports/local/`.
    Existing servers are reused; a server started by the script is stopped on
-   exit (`scripts/experiments.sh:13–35`, `scripts/experiments.py:44–73`). This may
+   exit (`scripts/experiments.sh:12`, `scripts/experiments.py:44`). This may
    take hours, depending on hardware and model behavior.
 
    ```sh
