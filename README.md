@@ -53,6 +53,11 @@ acceptance. The [candidate workflow](dev_notes/poc_acceptance.md) adds a separat
 eight-example gate, a clean-clone matrix run and independent human review of
 secondary judge results. Those new live measurements remain pending.
 
+Moving to another Mac: [Studio setup and continuation](dev_notes/mac_studio_handoff.md)
+checks the development tools, provisions missing configured models, verifies
+local inference and preserves the private commit identity. Hardware changes do
+not automatically change the model configurations.
+
 The instrument baselines remain:
 
 | Instrument baseline | Cases × repeats | Answer accuracy | Expected |
