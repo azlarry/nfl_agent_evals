@@ -234,7 +234,9 @@ case "$1" in
   rev-parse) [ "${STUB_NO_BRANCH:-}" != 1 ] ;;
   diff)
     if [ "$2" = --cached ]; then
-      [ "${STUB_INDEX_DIRTY:-}" != 1 ]
+      if [ -z "${4:-}" ]; then
+        [ "${STUB_STAGED:-}" != 1 ]
+      else [ "${STUB_INDEX_DIRTY:-}" != 1 ]; fi
     else [ "${STUB_WORK_DIRTY:-}" != 1 ]; fi ;;
   status) if [ "${STUB_STATUS_DIRTY:-}" = 1 ]; then echo '?? keep.txt'; fi ;;
   switch) exit 0 ;;
@@ -258,7 +260,7 @@ esac
     assert not log.exists()
     for flag in ("STUB_WORK_DIRTY", "STUB_INDEX_DIRTY", "STUB_NO_BRANCH"):
         log.unlink(missing_ok=True)
-        failed = invoke(**{flag: "1"})
+        failed = invoke(STUB_STAGED="1", **{flag: "1"})
         assert failed.returncode != 0 and "--apply" not in failed.stdout
         assert "switch" not in log.read_text()
     failed = invoke(STUB_BRANCH="fix/1-multihop-schema", STUB_STATUS_DIRTY="1")
@@ -266,6 +268,9 @@ esac
     result = invoke()
     assert result.returncode == 0
     assert result.stdout.splitlines() == ["--apply", "--multi-hop"]
+    log.unlink()
+    result = invoke(STUB_STAGED="1")
+    assert result.returncode == 0 and "switch" in log.read_text()
 
 
 def test_multihop_handoff_switches_real_git_prepared_index(tmp_path):
@@ -313,3 +318,11 @@ def test_multihop_handoff_switches_real_git_prepared_index(tmp_path):
     assert git("branch", "--show-current").stdout.strip() == branch
     assert git("status", "--porcelain").stdout == ""
     assert work.read_text() == "improved"
+    git("switch", "main")
+    git("branch", "-D", branch)
+    result = subprocess.run(
+        [str(wrapper), "--apply"], cwd="/", check=True, text=True, capture_output=True
+    )
+    assert result.stdout.splitlines() == ["--apply", "--multi-hop"]
+    assert git("branch", "--show-current").stdout.strip() == "main"
+    assert work.read_text() == "baseline"

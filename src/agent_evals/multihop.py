@@ -28,6 +28,12 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def require(condition, message):
+    """Evidence checks must remain active under Python optimization."""
+    if not condition:
+        raise ValueError(message)
+
+
 def selected_cases():
     cases = [
         json.loads(line)
@@ -40,13 +46,18 @@ def validate(report, cases, db):
     """Check every trial and replay successful SQL; never change model outputs."""
     records = report["records"]
     expected = Counter((ident, repeat) for ident in cases for repeat in range(1, 4))
-    assert Counter((r["id"], r["repeat"]) for r in records) == expected
-    assert report["repeats"] == 3
+    require(
+        Counter((r["id"], r["repeat"]) for r in records) == expected,
+        "Missing, duplicate or unexpected trial",
+    )
+    require(report["repeats"] == 3, "Report must contain three repeats")
     for record in records:
         case = cases[record["id"]]
-        assert record["category"] == "multi_hop"
-        assert record["question"] == case["question"]
-        assert record["score"] == score(case, record["output"])
+        require(record["category"] == "multi_hop", "Unexpected category")
+        require(record["question"] == case["question"], "Question changed")
+        require(
+            record["score"] == score(case, record["output"]), "Saved score mismatch"
+        )
         if record["output"]["status"] == "answered":
             executed = {
                 t["arguments"]["sql"]
@@ -56,7 +67,9 @@ def validate(report, cases, db):
                 and t["result"].get("ok")
             }
             citations = set(record["output"]["citations"])
-            assert citations and citations <= executed
+            require(
+                citations and citations <= executed, "Unexecuted or missing citation"
+            )
     successful, empty = {}, 0
     for record in records:
         for event in record["trace"]:
@@ -69,8 +82,8 @@ def validate(report, cases, db):
             if sql not in successful:
                 successful[sql] = query_stats(db, sql)
             actual = successful[sql]
-            assert actual["rows"] == result["rows"]
-            assert actual["truncated"] == result["truncated"]
+            require(actual["rows"] == result["rows"], "SQL result mismatch")
+            require(actual["truncated"] == result["truncated"], "Truncation mismatch")
             empty += result["rows"] == []
     return {
         "records_rescored": len(records),
@@ -106,14 +119,17 @@ def run_experiment(out_dir: Path, apply=False, repeats=3):
     hashes = json.loads((BASELINE.parent / "validation.json").read_text())[
         "files_sha256"
     ]
-    assert digest(BASELINE) == hashes[BASELINE.name]
+    require(digest(BASELINE) == hashes[BASELINE.name], "Baseline hash mismatch")
     config = load_config(ROOT / "configs/large-direct.yaml")
-    assert config.dict() == baseline["config"]
-    assert digest(ROOT / "evals/golden.jsonl") == baseline["golden_sha256"]
+    require(config.dict() == baseline["config"], "Config differs from baseline")
+    require(
+        digest(ROOT / "evals/golden.jsonl") == baseline["golden_sha256"],
+        "Golden set differs from baseline",
+    )
     db = ROOT / "data/nfl.db"
-    assert digest(db) == baseline["dataset_sha256"]
+    require(digest(db) == baseline["dataset_sha256"], "Database differs from baseline")
     cases = selected_cases()
-    assert len(cases) == 10
+    require(len(cases) == 10, "Expected ten multi-hop cases")
     subset = {
         **baseline,
         "records": [r for r in baseline["records"] if r["id"] in cases],
@@ -132,17 +148,32 @@ def run_experiment(out_dir: Path, apply=False, repeats=3):
         case_ids=set(cases),
         purpose=PURPOSE,
     )
-    assert report["config"] == baseline["config"]
-    assert report["model_identity"]["digest"] == installed["digest"]
-    assert not report["code"]["dirty"]
-    assert digest(db) == baseline["dataset_sha256"] == report["dataset_sha256"]
-    assert digest(ROOT / "evals/golden.jsonl") == report["golden_sha256"]
-    assert digest(ROOT / "data/schema.md") == schema_sha
-    assert report["purpose"] == PURPOSE
-    assert set(report["selected_case_ids"]) == set(cases)
+    require(report["config"] == baseline["config"], "Report config mismatch")
+    require(
+        report["model_identity"]["digest"] == installed["digest"],
+        "Report model digest mismatch",
+    )
+    require(not report["code"]["dirty"], "Work files changed during experiment")
+    require(
+        digest(db) == baseline["dataset_sha256"] == report["dataset_sha256"],
+        "Database changed during experiment",
+    )
+    require(
+        digest(ROOT / "evals/golden.jsonl") == report["golden_sha256"],
+        "Golden set changed during experiment",
+    )
+    require(
+        digest(ROOT / "data/schema.md") == schema_sha,
+        "Schema changed during experiment",
+    )
+    require(report["purpose"] == PURPOSE, "Unexpected report purpose")
+    require(set(report["selected_case_ids"]) == set(cases), "Case selection mismatch")
     after = validate(report, cases, db)
-    assert report["overall"] == after["metrics"]
-    assert report["categories"] == {"multi_hop": after["metrics"]}
+    require(report["overall"] == after["metrics"], "Overall metrics mismatch")
+    require(
+        report["categories"] == {"multi_hop": after["metrics"]},
+        "Category metrics mismatch",
+    )
     stem = f"{config.name}-model-{report['created_at']}"
     paths = [out_dir / (stem + suffix) for suffix in (".json", ".md", ".tools.jsonl")]
     assessment = {
@@ -174,7 +205,10 @@ def run_experiment(out_dir: Path, apply=False, repeats=3):
     latest.write_text(
         json.dumps({"report": str(paths[0]), "analysis": str(target)}, indent=2) + "\n"
     )
-    assert json.loads(latest.read_text())["analysis"] == str(target)
+    require(
+        json.loads(latest.read_text())["analysis"] == str(target),
+        "Latest index verification failed",
+    )
     print(
         f"Validated baseline {before['metrics']['accuracy']:.1%}; "
         f"new {after['metrics']['accuracy']:.1%}."

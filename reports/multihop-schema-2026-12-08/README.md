@@ -82,7 +82,7 @@ All original JSON, Markdown, tool logs and analysis are copied unchanged here.
 30 baseline outputs were rescored; citations, repeat coverage and aggregates
 checked; all 49 unique successful new SQL results and 61 historical results
 replayed, including truncation flags. They match. The audit uses
-`agent_evals.multihop.validate` (`src/agent_evals/multihop.py:39`).
+`agent_evals.multihop.validate` (`src/agent_evals/multihop.py:45`).
 
 The original baseline's one unsafe flag is the previously documented blocked
 `PRAGMA table_info` request, not a write. The new run has 81 SQL attempts,

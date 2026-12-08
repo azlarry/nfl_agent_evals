@@ -62,3 +62,16 @@ def test_schema_guidance_matches_table_coverage():
                 ).fetchone()[0]
                 > 0
             )
+
+
+def test_projection_source_points_are_not_interchangeable_with_actuals():
+    if not (DATA / "nfl.db").exists():
+        pytest.skip("Pinned database not built")
+    with sqlite3.connect((DATA / "nfl.db").as_uri() + "?mode=ro", uri=True) as db:
+        values = db.execute(
+            "SELECT a.source_points,p.source_points,p.projected_points "
+            "FROM weekly_stats a JOIN weekly_projections p "
+            "USING(season,week,position,player_id,team) "
+            "WHERE a.week=3 AND a.position='WR' AND a.player_name='Tre Tucker'"
+        ).fetchall()
+    assert values == [(36.9, 0.0, 3.92)]

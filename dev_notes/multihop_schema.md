@@ -14,8 +14,9 @@ database and golden set are unchanged by this branch.
 
 ## Experiment
 
-`scripts/multihop.sh` selects this branch only when the work files and index
-match it, then requires a clean checkout. It forwards the targeted mode to the
+`scripts/multihop.sh` accepts a clean checkout. For the initial sandbox handoff,
+it selects the prepared branch only when work files and index match it, then
+requires a clean checkout. It forwards the targeted mode to the
 existing Ollama wrapper. Dry-run is the default. The apply run selects only
 GPT-OSS direct and all ten multi-hop cases, three repeats (30 trials).
 
@@ -45,4 +46,7 @@ regression run before any claim that overall accuracy improved.
 - Local model run completed at clean commit `2ecbb1a`: 18/30 correct (60%),
   versus 0/30 historical trials. All new scores and 49 unique SQL results verify.
 - Raw evidence and limitations: [experiment archive](../reports/multihop-schema-2026-12-08/README.md).
-- Draft PR, code/evidence review, CI and merge follow this measured run.
+- Draft [PR #2](https://github.com/azlarry/nfl_agent_evals/pull/2) created after
+  the measured run. [Code/evidence review](issue1_review.md) found and corrected
+  wrapper reproducibility, optimized-Python checks and source documentation.
+- Merge follows final-head automated verification; the PR records its status.

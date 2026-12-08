@@ -1,10 +1,13 @@
 import copy
 import json
+import os
+import subprocess
+import sys
 
 import pytest
 
 from agent_evals import multihop
-from agent_evals.paths import DATA
+from agent_evals.paths import DATA, ROOT
 from agent_evals.reference import reference_answer
 from agent_evals.reporting import summarize
 from agent_evals.scoring import score
@@ -44,8 +47,33 @@ def test_audit_rejects_corrupted_evidence(corruption):
             and t["result"].get("ok")
         )
         event["result"]["rows"] = [{"invented": 1}]
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError):
         multihop.validate(report, cases, DATA / "nfl.db")
+
+
+def test_optimized_python_still_rejects_incomplete_evidence():
+    code = """
+import json
+from agent_evals import multihop
+from agent_evals.paths import DATA
+report = json.loads(multihop.BASELINE.read_text())
+report['records'] = []
+try:
+    multihop.validate(report, multihop.selected_cases(), DATA / 'nfl.db')
+except ValueError:
+    print('rejected')
+else:
+    raise SystemExit('Optimized Python skipped evidence validation')
+"""
+    result = subprocess.run(
+        [sys.executable, "-O", "-c", code],
+        cwd=ROOT,
+        env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert result.stdout.strip() == "rejected"
 
 
 def test_dry_run_has_no_model_or_writes(monkeypatch, tmp_path):

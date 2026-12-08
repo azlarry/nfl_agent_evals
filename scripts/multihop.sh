@@ -6,7 +6,10 @@ if [ "${1:-}" != "--apply" ]; then
   exec "$ROOT/scripts/experiments.sh" --multi-hop
 fi
 CURRENT="$(git -C "$ROOT" branch --show-current)"
-if [ "$CURRENT" != "$BRANCH" ]; then
+if git -C "$ROOT" diff --quiet && git -C "$ROOT" diff --cached --quiet; then
+  # A clean main checkout remains usable after merge or branch deletion.
+  :
+elif [ "$CURRENT" != "$BRANCH" ]; then
   # The prepared index must match the fetched branch and work files exactly.
   # This permits the sandbox handoff, but never discards unrelated local work.
   git -C "$ROOT" rev-parse --verify "$BRANCH" >/dev/null

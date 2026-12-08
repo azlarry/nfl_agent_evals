@@ -155,8 +155,9 @@ discrepancy. [schema.md](data/schema.md) explains every column.
 
 Three details materially affect correct answers:
 
-- Projected files contain projected component stats but *actual* `TotalPoints`.
-  Source forecast points are `PlayerWeekProjectedPts`. Missing forecasts are
+- Projected files contain projected component stats, but `TotalPoints` is not
+  the points forecast and can differ from actuals-table points. Use actuals
+  for the actual result; source forecast points are `PlayerWeekProjectedPts`. Missing forecasts are
   NULL, not zero. Join on all season/week/position/player_id/team keys.
 - Our [full-PPR scoring rules](data/scoring_rules.md) differ from source points;
   receptions, targets and opponent fantasy points are distinct concepts.
