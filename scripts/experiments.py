@@ -67,8 +67,18 @@ def main():
     p.add_argument(
         "--smoke", action="store_true", help="Only run connection and probe checks"
     )
+    p.add_argument(
+        "--multi-hop", action="store_true", help="Only run the issue #1 experiment"
+    )
     p.add_argument("--out-dir", type=Path, default=ROOT / "reports/local")
     a = p.parse_args()
+    if a.multi_hop:
+        if a.smoke:
+            p.error("--multi-hop and --smoke cannot be combined")
+        from agent_evals.multihop import run_experiment
+
+        run_experiment(a.out_dir / "multihop", a.apply, a.repeat)
+        return
     configs = [
         load_config(ROOT / "configs" / f"{name}.yaml")
         for name in ("small-direct", "small-planning", "large-direct", "large-planning")

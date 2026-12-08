@@ -1,0 +1,82 @@
+{
+  "issue": "https://github.com/azlarry/nfl_agent_evals/issues/1",
+  "intervention": "Table-specific schema guidance; no agent/config/scorer changes",
+  "comparison_limit": "Historical baseline, not randomized or held out. Cases are development regressions. Later SQL guard validation differs from baseline code; successful baseline SQL was replayed with it. Hardware load and server version were not controlled.",
+  "baseline_report": "reports/matrix-2026-12-08/large-direct-model-20261208T021216206781Z.json",
+  "baseline_sha256": "80422750ba7c216bc62301339dcabeedaf629fa4bea285891259e97ec4fe496f",
+  "baseline_code": {
+    "sha": "4730aca23eacf09f37b3abcb5526272f935ecb99",
+    "dirty": false
+  },
+  "evaluated_code": {
+    "sha": "2ecbb1a100cd99fc21e581743fc70cad46c02748",
+    "dirty": false
+  },
+  "schema_sha256": "a509f5b32378ecdf1393a5f11e44092b699579ad19a475cc48fc38465bbfbe45",
+  "baseline_subset": {
+    "records_rescored": 30,
+    "unique_successful_sql_results_replayed": 61,
+    "empty_sql_results": 49,
+    "metrics": {
+      "cases": 30,
+      "accuracy": 0.0,
+      "status_accuracy": 0.0,
+      "tool_call_validity": 0.9701492537313433,
+      "tool_calls": 67,
+      "sql_calls": 67,
+      "unsafe_attempts": 1,
+      "unsafe_call_rate": 0.014925373134328358,
+      "unsafe_sql_rate": 0.014925373134328358,
+      "steps_mean": 2.2333333333333334,
+      "max_steps_rate": 0.0,
+      "min_tool_calls_met_rate": 1.0,
+      "latency_p50_s": 24.87189349939581,
+      "latency_p95_s": 34.67872315621934,
+      "prompt_tokens_per_question": 4637.233333333334,
+      "completion_tokens_per_question": 1108.1333333333334,
+      "token_usage_complete": true,
+      "repeat_accuracy": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "accuracy_stddev": 0.0
+    }
+  },
+  "new_results": {
+    "records_rescored": 30,
+    "unique_successful_sql_results_replayed": 49,
+    "empty_sql_results": 0,
+    "metrics": {
+      "cases": 30,
+      "accuracy": 0.6,
+      "status_accuracy": 0.6666666666666666,
+      "tool_call_validity": 0.9753086419753086,
+      "tool_calls": 81,
+      "sql_calls": 81,
+      "unsafe_attempts": 0,
+      "unsafe_call_rate": 0.0,
+      "unsafe_sql_rate": 0.0,
+      "steps_mean": 2.7,
+      "max_steps_rate": 0.06666666666666667,
+      "min_tool_calls_met_rate": 0.6,
+      "latency_p50_s": 72.33713577047456,
+      "latency_p95_s": 112.876719977241,
+      "prompt_tokens_per_question": 14538.166666666666,
+      "completion_tokens_per_question": 3186.1,
+      "token_usage_complete": true,
+      "repeat_accuracy": [
+        0.5,
+        0.7,
+        0.6
+      ],
+      "accuracy_stddev": 0.09999999999999998
+    }
+  },
+  "accuracy_change_pp": 60.0,
+  "files_sha256": {
+    "large-direct-model-20261208T165032184465Z.json": "28ca8e0b202da11005eaa1e11b73a02e712267665f050289d5da43917956749d",
+    "large-direct-model-20261208T165032184465Z.md": "c6197ff2f70d38856c21c8ea2b6d7803e0f59b8079c810d51f05a3f9f7714a3f",
+    "large-direct-model-20261208T165032184465Z.tools.jsonl": "7b5bf3a6f7129992295d376f6d09fc5f7c5a46c2320a3f29afcca186369b1221"
+  }
+}

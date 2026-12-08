@@ -19,9 +19,13 @@ The actual/projection sets differ; inner joins deliberately exclude unmatched
 rows. Missing forecast points remain NULL and are excluded from margin rankings.
 
 The source's projected CSVs contain projected component statistics, but their
-`TotalPoints` field repeats actual fantasy points. `PlayerWeekProjectedPts` is
-the source-scoring forecast. The two similarly named fields must not be
-subtracted as if both were predictions. Source fantasy scoring also differs
+`TotalPoints` field is not the points forecast. It must not be substituted for
+the actuals table's `TotalPoints`: 9,750 of the 46,355 matched weekly rows differ
+by more than 0.001 points. For example, Tre Tucker in week 3 has 36.9 source
+points in actuals but 0 in projections, with forecast 3.92. Compute margins
+using actuals-table source points minus projection-table `PlayerWeekProjectedPts`.
+The upstream reason for these differences was not established.
+Source fantasy scoring also differs
 from our full-PPR rules. For example, Zay Flowers' week-1 source score is 24.6;
 our score is 28.1 (143 receiving yards, 8 rushing yards, 7 receptions, 1 TD).
 

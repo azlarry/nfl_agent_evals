@@ -41,6 +41,13 @@ Development evidence is retained in sequence: the
 was evaluated at clean commit `4730aca`; later safety-annotation changes do not
 inherit its measurements.
 
+Follow-up [issue #1](https://github.com/azlarry/nfl_agent_evals/issues/1)
+clarifies table-specific forecast coverage. Its
+[30-trial experiment](reports/multihop-schema-2026-12-08/README.md) improves
+GPT-OSS direct multi-hop accuracy from 0% to **60%** (18/30), with 50%, 70%
+and 60% across repeats. This targeted development check does not replace the
+historical full matrix above or establish accuracy on other categories.
+
 The instrument baselines remain:
 
 | Instrument baseline | Cases × repeats | Answer accuracy | Expected |
@@ -148,8 +155,9 @@ discrepancy. [schema.md](data/schema.md) explains every column.
 
 Three details materially affect correct answers:
 
-- Projected files contain projected component stats but *actual* `TotalPoints`.
-  Source forecast points are `PlayerWeekProjectedPts`. Missing forecasts are
+- Projected files contain projected component stats, but `TotalPoints` is not
+  the points forecast and can differ from actuals-table points. Use actuals
+  for the actual result; source forecast points are `PlayerWeekProjectedPts`. Missing forecasts are
   NULL, not zero. Join on all season/week/position/player_id/team keys.
 - Our [full-PPR scoring rules](data/scoring_rules.md) differ from source points;
   receptions, targets and opponent fantasy points are distinct concepts.
@@ -209,7 +217,8 @@ The [initial review](dev_notes/initial_run_review.md) preserves the earlier
 interface failures separately.
 
 Open acceptance work: demonstrate all eight design examples on a real model
-(current multi-hop accuracy is 0%); collect secondary judge scores with ten
+(targeted GPT-OSS direct multi-hop accuracy is now 60%); collect secondary
+judge scores with ten
 independent human ratings; set repository description/topics and profile pin.
 The full four-configuration experiment and its write-up are complete, while
 those remaining milestones are not claimed complete.

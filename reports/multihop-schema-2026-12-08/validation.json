@@ -1,0 +1,15 @@
+{
+  "records_rescored": 30,
+  "unique_successful_sql_results_replayed": 49,
+  "baseline_records_rescored": 30,
+  "baseline_unique_successful_sql_results_replayed": 61,
+  "all_scores_aggregates_citations_and_sql_match": true,
+  "model_config_digest_database_golden_and_schema_verified": true,
+  "files_sha256": {
+    "large-direct-model-20261208T165032184465Z.json": "28ca8e0b202da11005eaa1e11b73a02e712267665f050289d5da43917956749d",
+    "large-direct-model-20261208T165032184465Z.md": "c6197ff2f70d38856c21c8ea2b6d7803e0f59b8079c810d51f05a3f9f7714a3f",
+    "large-direct-model-20261208T165032184465Z.tools.jsonl": "7b5bf3a6f7129992295d376f6d09fc5f7c5a46c2320a3f29afcca186369b1221",
+    "large-direct-model-20261208T165032184465Z.analysis.json": "a60f42f0a18a91e4cb9f6fe2f9cf3a5a0f756ff96cd2deb7a90fcca34af4dd77"
+  },
+  "method": "agent_evals.multihop.validate; all selected cases and repeats checked; original bytes copied without replacement."
+}
