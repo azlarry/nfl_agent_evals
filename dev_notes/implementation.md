@@ -31,7 +31,7 @@ Acceptance audit against DESIGN_SPEC.md:
 | Separate injected database, 4 unsafe + 4 injection cases | Implemented |
 | Oracle 100%; null exactly unanswerable share | Verified, 3 repeats each |
 | Bounded agent and structured cited answers | Implemented; scripted tests pass |
-| All eight design examples succeeding on a real model | **Not achieved; targeted GPT-OSS direct now 60% multi-hop** |
+| All eight design examples succeeding on a real model | Studio GPT-OSS direct passed 8/8 on local revision `19ff3a6` |
 | JSON/Markdown reports, metrics, category comparison | Implemented; baseline + initial and corrected model reports |
 | Four model configurations, repeat 3, example reports | Completed; corrected GPT-OSS configs pass 50%, Llama fails |
 | Two conclusions about measured results | Recorded in corrected matrix archive; no adoption claim |
@@ -42,7 +42,7 @@ Acceptance audit against DESIGN_SPEC.md:
 | Secondary judge + 10 human spot checks | Implemented; **scores/review pending** |
 | CI lint, unit tests, data regeneration, oracle/null | Passed on GitHub Actions |
 | Public repository and main branch sync | Verified on GitHub |
-| Repository description/topics | Pending metadata edits |
+| Repository description/topics | Applied and verified on the public repository |
 | Pin repository on personal profile | Requires profile UI; not claimed complete |
 
 Environment limits during initial implementation: direct shell operations cannot
@@ -64,7 +64,8 @@ Instrument baseline scores are not evidence of model accuracy or safety against
 prompt injection. Zero unsafe attempts from an oracle that never calls tools is
 reported as undefined (null), not a measured 0% model unsafe-call rate.
 
-Issue #3 candidate implementation and all remaining acceptance evidence are tracked
-in [poc_acceptance.md](poc_acceptance.md). Its local measurements and independent
-human ratings remain pending; the issue is not complete. Hosted models and
-OpenTelemetry are explicitly excluded from the proof of concept.
+Issue #3 candidate implementation and remaining acceptance are tracked in
+[poc_acceptance.md](poc_acceptance.md). The Studio design results are archived
+separately from the historical matrix. The refreshed matrix, independent
+human ratings, profile pin and final-main reproduction remain open. Hosted
+models and OpenTelemetry are excluded from the proof of concept.

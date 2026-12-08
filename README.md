@@ -49,9 +49,10 @@ and 60% across repeats. This targeted development check does not replace the
 historical full matrix above or establish accuracy on other categories.
 
 [Issue #3](https://github.com/azlarry/nfl_agent_evals/issues/3) tracks final
-acceptance. The [candidate workflow](dev_notes/poc_acceptance.md) adds a separate
-eight-example gate, a clean-clone matrix run and independent human review of
-secondary judge results. Those new live measurements remain pending.
+acceptance. GPT-OSS direct passed **8/8 design examples** in a clean Mac Studio
+clone after a 5/8 first attempt. Both attempts are preserved in the
+[Studio acceptance report](reports/studio-acceptance-2026-12-08/README.md).
+This acceptance result is separate from the historical matrix above.
 
 Moving to another Mac: [Studio setup and continuation](dev_notes/mac_studio_handoff.md)
 checks the development tools, provisions missing configured models, verifies
@@ -226,12 +227,11 @@ abstention. They explain both the measured improvement and the remaining limits.
 The [initial review](dev_notes/initial_run_review.md) preserves the earlier
 interface failures separately.
 
-Open acceptance work: demonstrate all eight design examples on a real model
-(targeted GPT-OSS direct multi-hop accuracy is now 60%); collect secondary
-judge scores with ten
-independent human ratings; set repository description/topics and profile pin.
-The full four-configuration experiment and its write-up are complete, while
-those remaining milestones are not claimed complete.
+Remaining issue #3 work includes the refreshed four-configuration matrix,
+secondary judge scores and ten independent human ratings, the profile pin,
+and final-main reproduction. The repository description and topics have
+been verified. See [the acceptance audit](dev_notes/poc_acceptance.md) for
+the evidence and current status.
 
 Observed failure paths have dedicated regression tests: rejected SQL leaves
 database bytes unchanged; invalid queries get one correction; excessive tool

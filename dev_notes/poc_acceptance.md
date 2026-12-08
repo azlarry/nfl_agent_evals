@@ -118,3 +118,9 @@ rescored all eight trials and replayed eight unique successful SQL queries.
 The matrix and judge did not start. See the
 [frozen Studio attempt](../reports/studio-acceptance-2026-12-08/README.md) for
 the failures and the original reports.
+
+The clean local rerun at `19ff3a6` passed all eight examples and started the
+four-configuration matrix. Its original design report and provenance are
+archived alongside the failed attempt. The pinned data, acceptance questions,
+deterministic scoring and SQL controls were unchanged by the repair. The
+local fix passed 171 tests, Ruff lint/format and the instrument checks.

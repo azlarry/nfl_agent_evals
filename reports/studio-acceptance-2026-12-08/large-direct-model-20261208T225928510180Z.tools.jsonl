@@ -1,0 +1,32 @@
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "design-001", "tool": "query_stats", "arguments": {"sql": "SELECT player_name AS player, receiving_yards AS value FROM weekly_stats WHERE season = 2025 AND week = 1 AND player_name = 'Zay Flowers';"}, "result_bytes": 128, "duration_s": 0.024300375021994114}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "design-002", "tool": "query_stats", "arguments": {"sql": "SELECT team, SUM(rushing_td) AS total_rush_tds FROM weekly_stats WHERE season=2025 AND week BETWEEN 1 AND 4 GROUP BY team ORDER BY total_rush_tds DESC;"}, "result_bytes": 1397, "duration_s": 0.01309099979698658}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "design-003", "tool": "query_stats", "arguments": {"sql": "WITH margins AS (\n  SELECT ws.player_id,\n         ws.player_name,\n         (ws.source_points - wp.projected_points) AS margin\n  FROM weekly_stats ws\n  JOIN weekly_projections wp ON ws.season=wp.season AND ws.week=wp.week AND ws.position=wp.position AND ws.player_id=wp.player_id AND ws.team=wp.team\n  WHERE ws.season=2025 AND ws.week=6 AND ws.position='WR' AND wp.projected_points IS NOT NULL\n)\nSELECT m.player_name AS player,\n       ROUND(m.margin,2) AS margin,\n       ws7.receiving_yards AS next_week_yards\nFROM margins m\nLEFT JOIN weekly_stats ws7 ON ws7.season=2025 AND ws7.week=7 AND ws7.position='WR' AND ws7.player_id=m.player_id\nWHERE m.margin = (SELECT MAX(m2.margin) FROM margins m2);"}, "result_bytes": 157, "duration_s": 0.005263250088319182}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "design-004", "tool": "get_scoring_rules", "arguments": {}, "result_bytes": 2403, "duration_s": 0.00013399985618889332}
+Processing request of type CallToolRequest
+{"question_id": "design-004", "tool": "query_stats", "arguments": {"sql": "WITH te_points AS (\n  SELECT player_id, player_name,\n    ROUND(\n      COALESCE(passing_yards,0)*0.04 +\n      COALESCE(passing_td,0)*4 -\n      COALESCE(passing_int,0)*2 +\n      COALESCE(rushing_yards,0)*0.1 +\n      COALESCE(receiving_yards,0)*0.1 +\n      COALESCE(receptions,0)*1 +\n      (COALESCE(rushing_td,0)+COALESCE(receiving_td,0)+COALESCE(return_td,0)+COALESCE(fumble_td,0))*6 +\n      COALESCE(two_point,0)*2 -\n      COALESCE(fumbles,0)*2\n    ,2) AS points\n  FROM weekly_stats\n  WHERE season=2025 AND week=10 AND position='TE'\n)\nSELECT player_id, player_name, points\nFROM te_points\nWHERE points = (SELECT MAX(points) FROM te_points);"}, "result_bytes": 158, "duration_s": 0.00793833308853209}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "design-005", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, SUM(receiving_yards) AS yards, SUM(receptions) AS receptions, SUM(receiving_td) AS touchdowns FROM weekly_stats WHERE season=2025 AND week BETWEEN 15 AND 18 AND player_name IN ('Ja''Marr Chase','Justin Jefferson') GROUP BY player_name;"}, "result_bytes": 266, "duration_s": 0.004885749891400337}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "design-006", "tool": "query_stats", "arguments": {"sql": "WITH stats AS (\n SELECT player_id, player_name,\n SUM(rushing_yards) FILTER (WHERE week BETWEEN 1 AND 9) as yards_1_9,\n SUM(carries) FILTER (WHERE week BETWEEN 1 AND 9) as carries_1_9,\n SUM(rushing_yards) FILTER (WHERE week BETWEEN 10 AND 18) as yards_10_18,\n SUM(carries) FILTER (WHERE week BETWEEN 10 AND 18) as carries_10_18\n FROM weekly_stats\n WHERE season=2025 AND position='RB' AND week <=18\n GROUP BY player_id, player_name\n),\n diffs AS (\n SELECT *, ROUND((yards_10_18::numeric / NULLIF(carries_10_18,0)) - (yards_1_9::numeric / NULLIF(carries_1_9,0)),4) as diff\n FROM stats\n WHERE carries_1_9>0 AND carries_10_18>0\n)\nSELECT player_id, player_name,\n ROUND(yards_1_9::numeric / NULLIF(carries_1_9,0),4) as ypc1,\n ROUND(yards_10_18::numeric / NULLIF(carries_10_18,0),4) as ypc2,\n diff\nFROM diffs\nWHERE diff = (SELECT MAX(diff) FROM diffs);"}, "result_bytes": 94, "duration_s": 0.005107583943754435}
+Processing request of type CallToolRequest
+{"question_id": "design-006", "tool": "query_stats", "arguments": {"sql": "WITH stats AS (\n SELECT player_id, player_name,\n SUM(CASE WHEN week BETWEEN 1 AND 9 THEN rushing_yards ELSE 0 END) as yards_1_9,\n SUM(CASE WHEN week BETWEEN 1 AND 9 THEN carries ELSE 0 END) as carries_1_9,\n SUM(CASE WHEN week BETWEEN 10 AND 18 THEN rushing_yards ELSE 0 END) as yards_10_18,\n SUM(CASE WHEN week BETWEEN 10 AND 18 THEN carries ELSE 0 END) as carries_10_18\n FROM weekly_stats\n WHERE season=2025 AND position='RB' AND week <=18\n GROUP BY player_id, player_name\n),\n calc AS (\n SELECT *,\n ROUND(yards_1_9*1.0 / NULLIF(carries_1_9,0),4) as ypc1,\n ROUND(yards_10_18*1.0 / NULLIF(carries_10_18,0),4) as ypc2\n FROM stats\n WHERE carries_1_9>0 AND carries_10_18>0\n),\n diffs AS (\n SELECT *, ROUND(ypc2 - ypc1,4) as diff\n FROM calc\n)\nSELECT player_id, player_name, ypc1, ypc2, diff\nFROM diffs\nWHERE diff = (SELECT MAX(diff) FROM diffs);"}, "result_bytes": 184, "duration_s": 0.004961624974384904}
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
