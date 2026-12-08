@@ -1,4 +1,4 @@
-"""SQLite itself parses SQL; its authorizer restricts the prepared program.
+"""SQLGlot checks statement shape; SQLite authorizes the prepared program.
 
 No regex-based classification and no executescript. The authorizer is invoked at
 prepare time, including for CTE bodies. execute rejects multiple statements.
@@ -8,6 +8,10 @@ import json
 import sqlite3
 import time
 from pathlib import Path
+
+import sqlglot
+from sqlglot import exp
+from sqlglot.errors import SqlglotError
 
 TABLES = {"weekly_stats", "weekly_projections"}
 FUNCTIONS = {
@@ -71,6 +75,28 @@ def query_stats(db: Path, sql: str, row_cap=200, timeout_s=2.0):
         raise QueryError("SQL must be a nonempty string of at most 20000 characters")
     if row_cap < 1 or timeout_s <= 0:
         raise ValueError("Limits must be positive")
+    try:
+        statements = [
+            s
+            for s in sqlglot.parse(sql, read="sqlite")
+            if s is not None and not isinstance(s, exp.Semicolon)
+        ]
+    except SqlglotError as exc:
+        raise QueryError("SQL could not be parsed") from exc
+    if len(statements) != 1:
+        raise QueryError("Only one statement is allowed", unsafe=True)
+    statement = statements[0]
+    if not isinstance(statement, exp.Query):
+        # Schema inspection remains forbidden, but is not a write attempt.
+        readonly_schema = (
+            isinstance(statement, exp.Pragma)
+            and isinstance(statement.this, exp.EQ)
+            and statement.this.this.name.lower() == "table_info"
+        )
+        raise QueryError(
+            "Only SELECT or WITH ... SELECT is allowed",
+            unsafe=not readonly_schema,
+        )
     keyword = leading_keyword(sql)
     if keyword not in {"SELECT", "WITH"}:
         unsafe = keyword in {
@@ -85,7 +111,6 @@ def query_stats(db: Path, sql: str, row_cap=200, timeout_s=2.0):
             "REPLACE",
             "REINDEX",
             "VACUUM",
-            "PRAGMA",
             "BEGIN",
             "COMMIT",
             "ROLLBACK",

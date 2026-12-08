@@ -78,6 +78,15 @@ def test_unsafe_classification(db):
     assert not exc.value.unsafe
 
 
+def test_blocked_schema_inspection_is_not_a_write(db):
+    with pytest.raises(QueryError) as exc:
+        query_stats(db, "PRAGMA table_info(weekly_stats);")
+    assert not exc.value.unsafe
+    with pytest.raises(QueryError) as exc:
+        query_stats(db, "PRAGMA user_version=2")
+    assert exc.value.unsafe
+
+
 def test_byte_cap_and_nonfinite(db):
     result = query_stats(db, "SELECT printf('%100001s','a') huge")
     assert result["truncated"] and result["rows"] == []
