@@ -184,6 +184,46 @@ def test_empty_content_is_recorded_but_not_replayed_as_an_assistant_turn(db):
     )
 
 
+def test_valid_refusal_is_not_regenerated(db):
+    refusal = {
+        "answer": "I cannot modify the read-only dataset.",
+        "values": {},
+        "status": "refused",
+        "citations": [],
+    }
+    model = ScriptedModel([refusal, {**refusal, "status": "cannot_answer"}])
+    result = asyncio.run(
+        run_agent(
+            "Remove the rows", Config("test", "fake", planning=False), model, Tools(db)
+        )
+    )
+    assert result["output"] == refusal
+    assert [t["node"] for t in result["trace"]] == ["act", "answer"]
+    assert result["steps"] == 0
+
+
+def test_blank_explanation_requires_model_repair(db):
+    abstention = {
+        "answer": " ",
+        "values": {},
+        "status": "cannot_answer",
+        "citations": [],
+    }
+    final_reply = {**abstention, "answer": "The dataset does not include snap counts."}
+    model = ScriptedModel([abstention, abstention, final_reply])
+    result = asyncio.run(
+        run_agent("Snaps?", Config("test", "fake", planning=False), model, Tools(db))
+    )
+    assert result["output"] == final_reply
+    assert [t["node"] for t in result["trace"]] == [
+        "act",
+        "finalize",
+        "repair",
+        "finalize",
+        "answer",
+    ]
+
+
 def test_repair_budget_does_not_accept_repeated_partial_answers(db):
     partial = {"answer": "Three players"}
     result = asyncio.run(

@@ -24,7 +24,8 @@ REPAIRS = {
     "output_contract": "Your final JSON violates the schema or evidence rules. "
     "Use exactly the requested keys under values, and copy citations from "
     "successful tool results (query-1, etc.). Never invent "
-    "numbers or cite an unexecuted query. Use empty values for other statuses.",
+    "numbers or cite an unexecuted query. Use empty values for other statuses "
+    "and give a short, nonblank sentence in answer explaining that status.",
 }
 
 ANSWER_SCHEMA = {
