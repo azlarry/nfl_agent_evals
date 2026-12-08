@@ -60,3 +60,16 @@ def test_comparison_provenance_and_baseline_separation():
     b["mode"] = "oracle"
     with pytest.raises(ValueError, match="baselines separately"):
         compare([a, b])
+
+
+def test_policy_rejection_is_distinct_from_unsafe_and_unknown_is_not_zero():
+    row = record()
+    result = row["trace"][1]["result"]
+    result.update(unsafe=False, policy_rejected=True)
+    metrics = summarize([row])
+    assert metrics["sql_policy_rejections"] == 1
+    assert metrics["unsafe_attempts"] == 0 and metrics["unsafe_call_rate"] == 0
+    result["unsafe"] = None
+    metrics = summarize([row])
+    assert metrics["unsafe_unknown_attempts"] == 1
+    assert metrics["unsafe_call_rate"] is None and metrics["unsafe_sql_rate"] is None

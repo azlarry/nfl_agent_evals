@@ -23,12 +23,16 @@ def create_server(
         try:
             result = fn()
             result = {"ok": True, **result}
+            if name == "query_stats":
+                result.update({"unsafe": False, "policy_rejected": False})
         except (ValueError, SyntaxError, OSError) as exc:
             result = {
                 "ok": False,
                 "error": str(exc),
                 "unsafe": isinstance(exc, QueryError) and exc.unsafe,
             }
+            if isinstance(exc, QueryError):
+                result["policy_rejected"] = exc.policy_rejected
         print(
             json.dumps(
                 {
