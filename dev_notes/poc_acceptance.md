@@ -89,3 +89,32 @@ also checked independently from the raw RB CSVs. Stage/gate/resume and shell
 handoff failure paths use simulated models and commands, not claimed inference.
 Hardware/OS and Ollama client-version diagnostics are saved by the local run;
 machine load remains uncontrolled and latency is observational.
+
+## Mac Studio verification
+
+The Studio rebuilt and verified all 296 pinned inputs and regenerated both
+checked-in case sets without a diff. Oracle scored 54/54 and null scored 6/54.
+On the Studio, the rebuilt SQLite file consistently differed in byte hash from
+the historical matrix file hash, even though the historical multi-hop replay
+passed. The simulated issue #1 workflow tests now build a temporary baseline
+for the local database bytes and still exercise rejection of changed database
+and model digests. Production hash checks and archived reports are unchanged.
+With that test-only fix, 169 tests and Ruff lint/format passed locally. GitHub
+Actions run 48150772715 passed for the published `5951c11` candidate, not for
+the local test-only fix.
+
+Platform load probes passed on Apple M4 Max with 128 GiB, macOS 27.2.1,
+Python 3.12.12 and Ollama 0.32.1. The Llama artifact matches the historical
+digest. The GPT-OSS artifact does not, so the Studio run is separate evidence,
+not a controlled comparison with the historical laptop run. Full identities
+are in `reports/local/platform/validation.json`.
+
+The public repository description and all seven intended topics were applied
+and verified. GitHub returned three pinned repositories, none of which was
+`azlarry/nfl_agent_evals`. Profile pinning still requires the owner.
+
+The first clean Studio run on published `5951c11` accepted 5/8 examples. It
+rescored all eight trials and replayed eight unique successful SQL queries.
+The matrix and judge did not start. See the
+[frozen Studio attempt](../reports/studio-acceptance-2026-12-08/README.md) for
+the failures and the original reports.
