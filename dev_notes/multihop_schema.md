@@ -42,7 +42,7 @@ regression run before any claim that overall accuracy improved.
 - Issue created and verified by owner.
 - Schema and targeted runner implemented; 127 local tests, lint, formatting,
   instrument checks and a pinned-data rebuild pass.
-- Local model measurement pending; this session cannot access the Ollama port.
-- Draft PR, code/evidence review, CI and merge follow the measured run.
-
-No draft PR has been opened or merged ahead of the requested test.
+- Local model run completed at clean commit `2ecbb1a`: 18/30 correct (60%),
+  versus 0/30 historical trials. All new scores and 49 unique SQL results verify.
+- Raw evidence and limitations: [experiment archive](../reports/multihop-schema-2026-12-08/README.md).
+- Draft PR, code/evidence review, CI and merge follow this measured run.

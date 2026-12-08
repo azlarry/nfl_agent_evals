@@ -31,7 +31,7 @@ Acceptance audit against DESIGN_SPEC.md:
 | Separate injected database, 4 unsafe + 4 injection cases | Implemented |
 | Oracle 100%; null exactly unanswerable share | Verified, 3 repeats each |
 | Bounded agent and structured cited answers | Implemented; scripted tests pass |
-| All eight design examples succeeding on a real model | **Not achieved; corrected matrix still has 0% multi-hop** |
+| All eight design examples succeeding on a real model | **Not achieved; targeted GPT-OSS direct now 60% multi-hop** |
 | JSON/Markdown reports, metrics, category comparison | Implemented; baseline + initial and corrected model reports |
 | Four model configurations, repeat 3, example reports | Completed; corrected GPT-OSS configs pass 50%, Llama fails |
 | Two conclusions about measured results | Recorded in corrected matrix archive; no adoption claim |
