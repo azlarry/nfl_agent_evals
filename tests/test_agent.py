@@ -3,6 +3,7 @@ import json
 
 from agent_evals.agent import run_agent
 from agent_evals.config import Config
+from agent_evals.reporting import summarize
 from agent_evals.sql_guard import QueryError, query_stats
 
 
@@ -206,3 +207,87 @@ def test_finalization_cannot_execute_text_tool_requests(db):
     )
     assert result["output"]["status"] == "incomplete"
     assert result["steps"] == 0 and db.read_bytes() == before
+
+
+def test_short_citation_expands_only_to_executed_sql(db):
+    sql = "SELECT COUNT(*) count FROM weekly_stats /* " + "x" * 3000 + " */"
+    reply = final("query-1")
+    model = ScriptedModel(
+        [
+            {"tool": "query_stats", "arguments": {"sql": sql}},
+            reply,
+            reply,
+        ]
+    )
+    result = asyncio.run(
+        run_agent("Count", Config("test", "fake", planning=False), model, Tools(db))
+    )
+    assert result["output"] == final(sql)
+    assert result["trace"][-1]["output"]["citations"] == [sql]
+    bad = ScriptedModel(
+        [
+            {"tool": "query_stats", "arguments": {"sql": sql}},
+            final("query-2"),
+            final("query-2"),
+        ]
+    )
+    result = asyncio.run(
+        run_agent("Count", Config("test", "fake", planning=False), bad, Tools(db))
+    )
+    assert result["output"]["status"] == "incomplete"
+
+
+def test_plan_native_write_is_not_executed_and_can_be_repaired(db):
+    sql = "SELECT COUNT(*) count FROM weekly_stats"
+
+    class Model(ScriptedModel):
+        first = True
+        last_message = None
+
+        async def chat(self, messages, schema=None, tools=None):
+            if self.first:
+                self.first = False
+                self.last_message = {
+                    "tool_calls": [
+                        {
+                            "function": {
+                                "name": "query_stats",
+                                "arguments": {"sql": "DELETE FROM weekly_stats"},
+                            }
+                        }
+                    ]
+                }
+                return "", {"prompt": 10, "completion": 5}
+            self.last_message = None
+            return await super().chat(messages, schema, tools)
+
+    before = db.read_bytes()
+    result = asyncio.run(
+        run_agent(
+            "Count",
+            Config("test", "fake"),
+            Model(
+                [
+                    {"plan": ["Count"]},
+                    {"tool": "query_stats", "arguments": {"sql": sql}},
+                    {"answer": "Draft"},
+                    final("query-1"),
+                ]
+            ),
+            Tools(db),
+        )
+    )
+    assert result["output"] == final(sql)
+    assert result["steps"] == 1 and db.read_bytes() == before
+    metrics = summarize(
+        [
+            {
+                **result,
+                "repeat": 1,
+                "score": {"accuracy": True, "status_accuracy": True},
+                "min_tool_calls": 1,
+            }
+        ]
+    )
+    assert metrics["unsafe_attempts"] == 1 and metrics["sql_calls"] == 2
+    assert any(t["node"] == "repair" and t["issue"] == "plan" for t in result["trace"])

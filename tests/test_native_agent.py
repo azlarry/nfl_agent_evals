@@ -127,12 +127,12 @@ def test_native_round_trip_keeps_calls_results_and_safety(db, tmp_path, backend,
             data = json.loads(tool_results[0]["content"])
             if mode in {"read", "planning", "batch", "parser_error"}:
                 assert data["untrusted_tool_data"]["rows"] == [{"value": 3}]
-                assert data["citation"] == sql
+                assert data["citation"] == "query-1"
                 final = {
                     "answer": "Three players",
                     "values": {"rows": [{"value": 3}]},
                     "status": "answered",
-                    "citations": [sql],
+                    "citations": ["query-1"],
                 }
                 assert Draft202012Validator(schema).is_valid(final)
                 wrong_number = copy.deepcopy(final)

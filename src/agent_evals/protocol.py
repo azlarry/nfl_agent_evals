@@ -20,10 +20,10 @@ REPAIRS = {
     "json": "Your response was empty or invalid JSON. Use a supplied function "
     "tool, or return final JSON with answer, values, status and citations.",
     "citations": "Evidence check failed. Execute the query before answering and "
-    "cite its exact SQL. Cite only successful queries or rules you actually read.",
+    "cite its short query reference. Cite only successful queries or rules you read.",
     "output_contract": "Your final JSON violates the schema or evidence rules. "
     "Use exactly the requested keys under values, and copy citations from "
-    "successful tool results. Execute tools if evidence is missing. Never invent "
+    "successful tool results (query-1, etc.). Never invent "
     "numbers or cite an unexecuted query. Use empty values for other statuses.",
 }
 

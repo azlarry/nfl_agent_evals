@@ -15,7 +15,9 @@ def summarize(records):
     if not records:
         raise ValueError("Cannot summarize an empty evaluation")
     n = len(records)
-    tools = [t for r in records for t in r["trace"] if t["node"] == "tool"]
+    tools = [
+        t for r in records for t in r["trace"] if t["node"] in {"tool", "blocked_tool"}
+    ]
     sql_calls = [t for t in tools if t["tool"] == "query_stats"]
     tokens = [t["tokens"] for r in records for t in r["trace"] if "tokens" in t]
     repeat_scores = []
@@ -68,6 +70,8 @@ def summarize(records):
             t["result"]["policy_rejected"] for t in sql_calls
         )
         metrics["unsafe_unknown_attempts"] = unknown
+        metrics["blocked_phase_calls"] = sum(t["node"] == "blocked_tool" for t in tools)
+        metrics["dispatched_tool_calls"] = sum(t["node"] == "tool" for t in tools)
     return metrics
 
 
@@ -101,7 +105,10 @@ def render(report):
         "usage is absent. Unsafe-call rate uses all tool attempts as denominator; "
         "unsafe_sql_rate uses SQL attempts. Oracle/null latency measures the "
         "instrument, not model inference. min_tool_calls is a diagnostic, "
-        "not part of answer accuracy: a single correct SQL can combine steps.",
+        "not part of answer accuracy: a single correct SQL can combine steps. "
+        "New reports count blocked phase requests as tool attempts; steps count "
+        "dispatches under the execution budget. Policy rejections are separate "
+        "from writes/multiple statements; unclassified SQL makes unsafe rates null.",
         "",
         "## Failed cases",
         "",
