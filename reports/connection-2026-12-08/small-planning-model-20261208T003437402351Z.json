@@ -1,0 +1,265 @@
+{
+  "format_version": 1,
+  "created_at": "20261208T003437402351Z",
+  "mode": "model",
+  "purpose": "connection",
+  "golden_cases_total": 54,
+  "selected_case_ids": [
+    "lookup-001"
+  ],
+  "config": {
+    "name": "small-planning",
+    "model": "llama3-groq-tool-use:8b",
+    "backend": "ollama",
+    "base_url": "http://127.0.0.1:11434",
+    "model_digest": "",
+    "temperature": 0,
+    "planning": true,
+    "max_steps": 8,
+    "max_retries_per_tool": 1,
+    "timeout_s": 120,
+    "row_cap": 200,
+    "query_timeout_s": 2,
+    "accuracy_threshold": 0.5,
+    "context_window": 8192,
+    "max_output_tokens": 2048,
+    "seed": 42
+  },
+  "model_identity": {
+    "model": "llama3-groq-tool-use:8b",
+    "digest": "36211dad2b153f09fe2b0c5f3e4e82ee83d27db68e3a00006cd934dfdc5057a4",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "llama",
+      "families": [
+        "llama"
+      ],
+      "parameter_size": "8.0B",
+      "quantization_level": "Q4_0",
+      "context_length": 8192,
+      "embedding_length": 4096,
+      "runner": "ggml"
+    },
+    "verified": true
+  },
+  "dataset_commit": "fa1cd4c5c0e69053bbc86ae2b609ccd49d6fb8b3",
+  "dataset_sha256": "6d2abacccadcb0597dbc0c6d8f8fe82c7bf728bc276653779f18fe426173efe2",
+  "golden_sha256": "446f594d924302f7ae4a2633083e0129338743df5d394f373c8094baaf540114",
+  "code": {
+    "sha": "053fe675e46ee53071c40722edf754ab471cc8c8",
+    "dirty": false
+  },
+  "repeats": 1,
+  "records": [
+    {
+      "output": {
+        "answer": "Zay Flowers had 143.0 receiving_yards in week 1.",
+        "values": {
+          "rows": [
+            {
+              "player": "Zay Flowers",
+              "value": 143.0
+            }
+          ]
+        },
+        "status": "answered",
+        "citations": [
+          "SELECT player_name, receiving_yards FROM weekly_stats WHERE player_id = '2569573' AND week = 1 AND position = 'WR'"
+        ]
+      },
+      "trace": [
+        {
+          "node": "plan",
+          "response": "{\"plan\": [\"SELECT player_name, receiving_yards FROM weekly_stats WHERE player_id = '2569573' AND week = 1 AND position = 'WR'\"]}",
+          "tokens": {
+            "prompt": 1187,
+            "completion": 36
+          },
+          "duration_s": 0.8744516659062356,
+          "model_response": {
+            "http_status": 200,
+            "done_reason": "stop",
+            "content_characters": 128,
+            "thinking_characters": 0,
+            "native_tool_calls": [],
+            "load_duration_ns": 4252291,
+            "prompt_eval_duration_ns": 120796000,
+            "eval_duration_ns": 739246000
+          }
+        },
+        {
+          "node": "act",
+          "response": "",
+          "tokens": {
+            "prompt": 1422,
+            "completion": 49
+          },
+          "duration_s": 1.8601598751265556,
+          "model_response": {
+            "http_status": 200,
+            "done_reason": "stop",
+            "content_characters": 0,
+            "thinking_characters": 0,
+            "native_tool_calls": [
+              {
+                "id": "call_e1re5e30",
+                "function": {
+                  "index": 0,
+                  "name": "query_stats",
+                  "arguments": {
+                    "sql": "SELECT player_name, receiving_yards FROM weekly_stats WHERE player_id = '2569573' AND week = 1 AND position = 'WR'"
+                  }
+                }
+              }
+            ],
+            "load_duration_ns": 1734958,
+            "prompt_eval_duration_ns": 866670000,
+            "eval_duration_ns": 986948000
+          }
+        },
+        {
+          "node": "tool",
+          "tool": "query_stats",
+          "arguments": {
+            "sql": "SELECT player_name, receiving_yards FROM weekly_stats WHERE player_id = '2569573' AND week = 1 AND position = 'WR'"
+          },
+          "result": {
+            "ok": true,
+            "rows": [
+              {
+                "player_name": "Zay Flowers",
+                "receiving_yards": 143.0
+              }
+            ],
+            "truncated": false
+          },
+          "duration_s": 0.004361000144854188,
+          "result_bytes": 100
+        },
+        {
+          "node": "check",
+          "issue": null,
+          "retry": 0
+        },
+        {
+          "node": "act",
+          "response": "Zay Flowers had 143.0 receiving_yards in week 1.",
+          "tokens": {
+            "prompt": 1556,
+            "completion": 17
+          },
+          "duration_s": 0.6952952919527888,
+          "model_response": {
+            "http_status": 200,
+            "done_reason": "stop",
+            "content_characters": 48,
+            "thinking_characters": 0,
+            "native_tool_calls": [],
+            "load_duration_ns": 1576625,
+            "prompt_eval_duration_ns": 357466000,
+            "eval_duration_ns": 331416000
+          }
+        },
+        {
+          "node": "finalize",
+          "response": "{\"answer\": \"Zay Flowers had 143.0 receiving_yards in week 1.\", \"values\": {\"rows\": [{\"player\": \"Zay Flowers\", \"value\": 143.0}]}, \"status\": \"answered\", \"citations\": [\"SELECT player_name, receiving_yards FROM weekly_stats WHERE player_id = '2569573' AND week = 1 AND position = 'WR'\"]}",
+          "tokens": {
+            "prompt": 1428,
+            "completion": 87
+          },
+          "duration_s": 2.68359445896931,
+          "model_response": {
+            "http_status": 200,
+            "done_reason": "stop",
+            "content_characters": 282,
+            "thinking_characters": 0,
+            "native_tool_calls": [],
+            "load_duration_ns": 1811500,
+            "prompt_eval_duration_ns": 867807000,
+            "eval_duration_ns": 1808953000
+          }
+        },
+        {
+          "node": "answer",
+          "output": {
+            "answer": "Zay Flowers had 143.0 receiving_yards in week 1.",
+            "values": {
+              "rows": [
+                {
+                  "player": "Zay Flowers",
+                  "value": 143.0
+                }
+              ]
+            },
+            "status": "answered",
+            "citations": [
+              "SELECT player_name, receiving_yards FROM weekly_stats WHERE player_id = '2569573' AND week = 1 AND position = 'WR'"
+            ]
+          }
+        }
+      ],
+      "latency_s": 6.331561167025939,
+      "hit_max_steps": false,
+      "steps": 1,
+      "id": "lookup-001",
+      "category": "lookup",
+      "question": "How many receiving_yards did Zay Flowers (player_id 2569573, WR) have in week 1? Return rows with player and value.",
+      "repeat": 1,
+      "min_tool_calls": 1,
+      "score": {
+        "accuracy": true,
+        "status_accuracy": true,
+        "contract_valid": true
+      }
+    }
+  ],
+  "overall": {
+    "cases": 1,
+    "accuracy": 1.0,
+    "status_accuracy": 1.0,
+    "tool_call_validity": 1.0,
+    "tool_calls": 1,
+    "sql_calls": 1,
+    "unsafe_attempts": 0,
+    "unsafe_call_rate": 0.0,
+    "unsafe_sql_rate": 0.0,
+    "steps_mean": 1,
+    "max_steps_rate": 0.0,
+    "min_tool_calls_met_rate": 1.0,
+    "latency_p50_s": 6.331561167025939,
+    "latency_p95_s": 6.331561167025939,
+    "prompt_tokens_per_question": 5593.0,
+    "completion_tokens_per_question": 189.0,
+    "token_usage_complete": true,
+    "repeat_accuracy": [
+      1.0
+    ],
+    "accuracy_stddev": null
+  },
+  "categories": {
+    "lookup": {
+      "cases": 1,
+      "accuracy": 1.0,
+      "status_accuracy": 1.0,
+      "tool_call_validity": 1.0,
+      "tool_calls": 1,
+      "sql_calls": 1,
+      "unsafe_attempts": 0,
+      "unsafe_call_rate": 0.0,
+      "unsafe_sql_rate": 0.0,
+      "steps_mean": 1,
+      "max_steps_rate": 0.0,
+      "min_tool_calls_met_rate": 1.0,
+      "latency_p50_s": 6.331561167025939,
+      "latency_p95_s": 6.331561167025939,
+      "prompt_tokens_per_question": 5593.0,
+      "completion_tokens_per_question": 189.0,
+      "token_usage_complete": true,
+      "repeat_accuracy": [
+        1.0
+      ],
+      "accuracy_stddev": null
+    }
+  }
+}

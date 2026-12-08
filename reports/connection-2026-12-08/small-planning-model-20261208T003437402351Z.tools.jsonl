@@ -1,0 +1,4 @@
+Processing request of type ReadResourceRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"question_id": "lookup-001", "tool": "query_stats", "arguments": {"sql": "SELECT player_name, receiving_yards FROM weekly_stats WHERE player_id = '2569573' AND week = 1 AND position = 'WR'"}, "result_bytes": 100, "duration_s": 0.00284416601061821}

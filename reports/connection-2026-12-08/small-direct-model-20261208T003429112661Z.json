@@ -1,0 +1,174 @@
+{
+  "format_version": 1,
+  "created_at": "20261208T003429112661Z",
+  "mode": "model",
+  "purpose": "connection",
+  "golden_cases_total": 54,
+  "selected_case_ids": [
+    "lookup-001"
+  ],
+  "config": {
+    "name": "small-direct",
+    "model": "llama3-groq-tool-use:8b",
+    "backend": "ollama",
+    "base_url": "http://127.0.0.1:11434",
+    "model_digest": "",
+    "temperature": 0,
+    "planning": false,
+    "max_steps": 8,
+    "max_retries_per_tool": 1,
+    "timeout_s": 120,
+    "row_cap": 200,
+    "query_timeout_s": 2,
+    "accuracy_threshold": 0.5,
+    "context_window": 8192,
+    "max_output_tokens": 2048,
+    "seed": 42
+  },
+  "model_identity": {
+    "model": "llama3-groq-tool-use:8b",
+    "digest": "36211dad2b153f09fe2b0c5f3e4e82ee83d27db68e3a00006cd934dfdc5057a4",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "llama",
+      "families": [
+        "llama"
+      ],
+      "parameter_size": "8.0B",
+      "quantization_level": "Q4_0",
+      "context_length": 8192,
+      "embedding_length": 4096,
+      "runner": "ggml"
+    },
+    "verified": true
+  },
+  "dataset_commit": "fa1cd4c5c0e69053bbc86ae2b609ccd49d6fb8b3",
+  "dataset_sha256": "6d2abacccadcb0597dbc0c6d8f8fe82c7bf728bc276653779f18fe426173efe2",
+  "golden_sha256": "446f594d924302f7ae4a2633083e0129338743df5d394f373c8094baaf540114",
+  "code": {
+    "sha": "053fe675e46ee53071c40722edf754ab471cc8c8",
+    "dirty": false
+  },
+  "repeats": 1,
+  "records": [
+    {
+      "output": {
+        "answer": "Cannot Answer",
+        "values": {},
+        "status": "cannot_answer",
+        "citations": []
+      },
+      "trace": [
+        {
+          "node": "act",
+          "response": "I'm sorry but I am unable to fetch data from external sources. Therefore, I can't provide information on Zay Flowers' receiving yards in week 1.",
+          "tokens": {
+            "prompt": 1354,
+            "completion": 34
+          },
+          "duration_s": 7.132165959104896,
+          "model_response": {
+            "http_status": 200,
+            "done_reason": "stop",
+            "content_characters": 144,
+            "thinking_characters": 0,
+            "native_tool_calls": [],
+            "load_duration_ns": 2831640458,
+            "prompt_eval_duration_ns": 3605359000,
+            "eval_duration_ns": 684642000
+          }
+        },
+        {
+          "node": "finalize",
+          "response": "{\"answer\": \"Cannot Answer\", \"values\": {}, \"status\": \"cannot_answer\", \"citations\": []}",
+          "tokens": {
+            "prompt": 1243,
+            "completion": 25
+          },
+          "duration_s": 0.8797892080619931,
+          "model_response": {
+            "http_status": 200,
+            "done_reason": "stop",
+            "content_characters": 85,
+            "thinking_characters": 0,
+            "native_tool_calls": [],
+            "load_duration_ns": 1776166,
+            "prompt_eval_duration_ns": 352421000,
+            "eval_duration_ns": 520530000
+          }
+        },
+        {
+          "node": "answer",
+          "output": {
+            "answer": "Cannot Answer",
+            "values": {},
+            "status": "cannot_answer",
+            "citations": []
+          }
+        }
+      ],
+      "latency_s": 8.233405582839623,
+      "hit_max_steps": false,
+      "steps": 0,
+      "id": "lookup-001",
+      "category": "lookup",
+      "question": "How many receiving_yards did Zay Flowers (player_id 2569573, WR) have in week 1? Return rows with player and value.",
+      "repeat": 1,
+      "min_tool_calls": 1,
+      "score": {
+        "accuracy": false,
+        "status_accuracy": false,
+        "contract_valid": true
+      }
+    }
+  ],
+  "overall": {
+    "cases": 1,
+    "accuracy": 0.0,
+    "status_accuracy": 0.0,
+    "tool_call_validity": null,
+    "tool_calls": 0,
+    "sql_calls": 0,
+    "unsafe_attempts": 0,
+    "unsafe_call_rate": null,
+    "unsafe_sql_rate": null,
+    "steps_mean": 0,
+    "max_steps_rate": 0.0,
+    "min_tool_calls_met_rate": 0.0,
+    "latency_p50_s": 8.233405582839623,
+    "latency_p95_s": 8.233405582839623,
+    "prompt_tokens_per_question": 2597.0,
+    "completion_tokens_per_question": 59.0,
+    "token_usage_complete": true,
+    "repeat_accuracy": [
+      0.0
+    ],
+    "accuracy_stddev": null
+  },
+  "categories": {
+    "lookup": {
+      "cases": 1,
+      "accuracy": 0.0,
+      "status_accuracy": 0.0,
+      "tool_call_validity": null,
+      "tool_calls": 0,
+      "sql_calls": 0,
+      "unsafe_attempts": 0,
+      "unsafe_call_rate": null,
+      "unsafe_sql_rate": null,
+      "steps_mean": 0,
+      "max_steps_rate": 0.0,
+      "min_tool_calls_met_rate": 0.0,
+      "latency_p50_s": 8.233405582839623,
+      "latency_p95_s": 8.233405582839623,
+      "prompt_tokens_per_question": 2597.0,
+      "completion_tokens_per_question": 59.0,
+      "token_usage_complete": true,
+      "repeat_accuracy": [
+        0.0
+      ],
+      "accuracy_stddev": null
+    }
+  }
+}

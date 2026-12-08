@@ -1,0 +1,34 @@
+{
+  "note": "Offline application of the proposed gate policy to unchanged saved records; not a new live run.",
+  "ready": true,
+  "issues": {
+    "small-direct": [],
+    "small-planning": [],
+    "large-direct": [],
+    "large-planning": []
+  },
+  "quality_failures": {
+    "small-direct": [
+      "lookup-001"
+    ],
+    "small-planning": [],
+    "large-direct": [],
+    "large-planning": []
+  },
+  "supporting_configurations": {
+    "small-direct": [
+      "small-planning"
+    ],
+    "small-planning": [
+      "small-planning"
+    ],
+    "large-direct": [
+      "large-direct",
+      "large-planning"
+    ],
+    "large-planning": [
+      "large-direct",
+      "large-planning"
+    ]
+  }
+}

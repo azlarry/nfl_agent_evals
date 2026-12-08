@@ -1,0 +1,19 @@
+{
+  "ready": false,
+  "stage": "connection",
+  "issues": {
+    "small-direct": [
+      "known-answer lookup did not pass",
+      "known-answer lookup lacks a successful SQL call"
+    ],
+    "small-planning": [],
+    "large-direct": [],
+    "large-planning": []
+  },
+  "report_stamps": [
+    "20261208T003429112661Z",
+    "20261208T003437402351Z",
+    "20261208T003443775149Z",
+    "20261208T003502012190Z"
+  ]
+}
