@@ -39,6 +39,15 @@ if [ ! -d "$CHECKOUT" ]; then
 fi
 test "$(git -C "$CHECKOUT" remote get-url origin)" = "$URL"
 test "$(git -C "$CHECKOUT" rev-parse HEAD)" = "$SHA"
+git -C "$CHECKOUT" config --local user.name larry.stallman
+EMAIL="62353121+azlarry@users.noreply.github.com"
+git -C "$CHECKOUT" config --local user.email "$EMAIL"
+NAME="$(git -C "$CHECKOUT" config --local --get user.name)"
+ADDRESS="$(git -C "$CHECKOUT" config --local --get user.email)"
+if [ "$NAME" != larry.stallman ] || [ "$ADDRESS" != "$EMAIL" ]; then
+  echo "Private commit identity verification failed; stopping." >&2
+  exit 1
+fi
 if [ -n "$(git -C "$CHECKOUT" status --porcelain)" ]; then
   echo "Validation clone changed; preserve it before rerunning." >&2
   exit 1

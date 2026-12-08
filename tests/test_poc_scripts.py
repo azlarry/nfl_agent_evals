@@ -41,6 +41,12 @@ case "$1" in
   status)
     if [ "${STUB_DIRTY:-}" = 1 ]; then echo ' M keep.txt'; fi ;;
   remote) echo https://github.com/azlarry/nfl_agent_evals.git ;;
+  config)
+    if [ "$3" = --get ]; then
+      if [ "${STUB_BAD_IDENTITY:-}" = 1 ]; then echo wrong
+      elif [ "$4" = user.name ]; then echo larry.stallman
+      else echo 62353121+azlarry@users.noreply.github.com; fi
+    fi ;;
   rev-parse)
     if [ "$2" = 'HEAD^{tree}' ]; then echo tree
     elif [ "${STUB_WRONG_SHA:-}" = 1 ] && [[ "$DIR" = *checkouts* ]]; then
@@ -71,6 +77,9 @@ esac
     assert "git clone" not in log.read_text()
     log.unlink()
     assert invoke("--apply", STUB_WRONG_SHA="1").returncode != 0
+    assert "setup\n" not in log.read_text()
+    log.unlink()
+    assert invoke("--apply", STUB_BAD_IDENTITY="1").returncode != 0
     assert "setup\n" not in log.read_text()
     log.unlink()
     assert invoke("--apply", STUB_FAIL="setup").returncode == 9

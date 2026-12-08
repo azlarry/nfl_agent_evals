@@ -43,7 +43,8 @@ decision. JSON/Markdown reports and local Ollama models remain the workflow.
 `scripts/poc.sh` is dry-run by default. Apply verifies a clean committed source,
 or completes the prepared-index branch handoff without discarding local work.
 It clones the exact published candidate into a directory keyed by source SHA
-under `reports/local/poc/checkouts/`, runs the locked setup in that clone, and
+under `reports/local/poc/checkouts/`, verifies the owner's private commit
+identity locally in that clone, runs its locked setup, and
 verifies repository metadata through `scripts/poc-metadata.sh`. Existing owner
 descriptions and unrelated topics are preserved. Previous settings are backed
 up. Profile pinning is checked, not silently rearranged.
