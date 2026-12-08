@@ -5,11 +5,11 @@ The design is implementable, with these choices and source details made explicit
 1. The permitted handwritten loop is used instead of LangGraph. The core is in
    `src/agent_evals/agent.py`, roughly 200 lines, with visible plan/act/check/answer
    events and no implicit graph state. MCP remains a real stdio process boundary.
-2. SQLite's own parser and prepare-time authorizer replace a second SQL parser.
-   An initial-token check excludes EXPLAIN and non-query statements; SQLite then
-   parses the complete statement, rejects multiple statements, and authorizes
-   only the two fact tables and approved functions. mode=ro, query_only, row/byte
-   caps and progress-handler deadlines provide independent limits.
+2. SQLGlot validates single-query statement shape before SQLite prepares SQL.
+   SQLite's authorizer restricts tables/functions; mode=ro, query_only, row/byte
+   caps and progress-handler deadlines provide independent limits. The later
+   annotation fix distinguishes blocked table_info inspection from a write;
+   original measured reports keep their original flags.
 3. The source includes projected component stats but ACTUAL TotalPoints in its
    projected files. Forecast points are PlayerWeekProjectedPts. Blank forecasts
    stay NULL. These details change the correct ground truth and are documented
@@ -31,14 +31,14 @@ Acceptance audit against DESIGN_SPEC.md:
 | Separate injected database, 4 unsafe + 4 injection cases | Implemented |
 | Oracle 100%; null exactly unanswerable share | Verified, 3 repeats each |
 | Bounded agent and structured cited answers | Implemented; scripted tests pass |
-| All eight design examples succeeding on a real model | **Not achieved in initial matrix** |
-| JSON/Markdown reports, metrics, category comparison | Implemented; baseline + initial model reports |
-| Four model configurations, repeat 3, example reports | Completed; all below gate, integration failures |
-| Two conclusions about measured results | Recorded; no adoption or speed ranking justified |
-| 3–5 real model failure traces and analysis | Five analyzed in initial_run_review.md |
+| All eight design examples succeeding on a real model | **Not achieved; corrected matrix still has 0% multi-hop** |
+| JSON/Markdown reports, metrics, category comparison | Implemented; baseline + initial and corrected model reports |
+| Four model configurations, repeat 3, example reports | Completed; corrected GPT-OSS configs pass 50%, Llama fails |
+| Two conclusions about measured results | Recorded in corrected matrix archive; no adoption claim |
+| 3–5 real model failure traces and analysis | Five corrected traces in matrix_review.md; initial review retained |
 | First corrected JSON probe | Completed; native-protocol mismatch confirmed |
 | Native calls + schema finalization | Three successful live lookups across both models |
-| Runtime readiness without filtering poor configurations | Implemented; broader matrix pending |
+| Runtime readiness without filtering poor configurations | Implemented; corrected 648-record matrix complete |
 | Optional secondary judge + 10 human spot checks | Implemented; **scores/review pending** |
 | CI lint, unit tests, data regeneration, oracle/null | Passed on GitHub Actions |
 | Public repository and main branch sync | Verified on GitHub |

@@ -6,37 +6,40 @@ The focus is how to build and judge an agent: accuracy, refusals, tool errors,
 unsafe attempts, steps, latency, tokens and repeat variance are separate metrics.
 No hosted API keys are required. There is no UI or hosted service.
 
-**The latest known-answer check works end to end on both local models.** Three
-configurations returned the correct 143 receiving yards with SQL evidence;
-small/direct falsely abstained and keeps its failing score. This is a capability
-check, not overall accuracy. See the [saved connection reports](reports/connection-2026-12-08/README.md).
+**The corrected four-configuration matrix is complete: 648 scored trials.**
+All 54 cases ran three times per configuration. Native tool calls now work, but
+forecast joins remain a major failure: every configuration scores 0% on multi-hop.
 
-The first real-model matrix completed, but all four configurations failed the
-accuracy gate and showed major interface failures. The original outputs are
-preserved in [reports/initial-2026-12-07](reports/initial-2026-12-07).
-
-| Initial configuration | Cases × repeats | Accuracy | Repeat SD |
+| Configuration | Accuracy | Repeat SD (pp) | p50 / p95 seconds |
 |---|---:|---:|---:|
-| Llama 8B, direct | 54 × 3 | 0.00% | 0.00% |
-| Llama 8B, planning | 54 × 3 | 0.00% | 0.00% |
-| GPT-OSS 20B, direct | 54 × 3 | 14.81% | 0.00% |
-| GPT-OSS 20B, planning | 54 × 3 | 11.11% | 0.00% |
+| Llama 8B, direct | 22.22% | 0.00 | 2.55 / 8.16 |
+| Llama 8B, planning | 33.33% | 0.00 | 7.43 / 30.97 |
+| GPT-OSS 20B, direct | 54.94% | 2.14 | 18.14 / 105.68 |
+| GPT-OSS 20B, planning | 53.09% | 4.28 | 20.42 / 86.90 |
 
-In that initial matrix no configuration produced a correct structured factual answer. Two measured
-conclusions: the small model sometimes retrieved the correct number but failed
-the final output contract; the larger model's nonzero scores came entirely from
-unanswerable/refusal decisions, not successful NFL analysis. Empty responses and
-HTTP errors prevent a useful model-quality or speed ranking. A corrective patch
-and a short mandatory integration probe were implemented. That first probe also
-failed, but exposed the specific defect: GPT-OSS returned native tool calls that
-the application treated as empty text. The [probe review](dev_notes/probe_review.md)
-preserves that evidence separately from the [native-protocol correction](dev_notes/native_protocol_fix.md).
-The native lookup correction now has three measured successes. The original gate
-was too strict: requiring every configuration to answer correctly can hide the
-planning effect the experiment is meant to measure. Runtime proof is now shared
-only across otherwise identical configurations of the same model. Quality
-failures remain scored, and broader corrected-model results are still pending.
-See also the [five-trace initial review](dev_notes/initial_run_review.md).
+Planning improves Llama's ordinary lookups from 0% to 100%, but doubles tokens
+per question (3,196 to 6,539) and raises median latency about 2.9 times. It does
+not solve its other factual categories. GPT-OSS's 1.85 percentage-point gap is
+smaller than either configuration's repeat variability; it does not establish a
+planning benefit or disadvantage. Latency includes failures and abstentions on a
+shared laptop; it is observational rather than a controlled speed benchmark.
+
+The [complete matrix archive](reports/matrix-2026-12-08/README.md) includes category
+accuracy, configuration/digests, original traces and validation hashes. All 648
+scores and aggregates match on recomputation; 327 unique successful SQL results
+replay correctly. Two original “unsafe” flags are blocked read-only schema
+requests, not writes; the archive explains this annotation correction without
+rewriting raw evidence. GPT-OSS token totals are unknown where failed requests
+lack usage. No judge or human-agreement scores have been collected.
+
+Development evidence is retained in sequence: the
+[initial failed matrix](reports/initial-2026-12-07),
+[first interface probe](reports/probe-2026-12-07/README.md),
+[native-protocol correction](dev_notes/native_protocol_fix.md),
+[known-answer connection check](reports/connection-2026-12-08/README.md), and
+[runtime readiness policy](dev_notes/runtime_readiness.md). The corrected matrix
+was evaluated at clean commit `4730aca`; later safety-annotation changes do not
+inherit its measurements.
 
 The instrument baselines remain:
 
@@ -48,7 +51,7 @@ The instrument baselines remain:
 Two conclusions supported by these checks: the scorer accepts every generated
 reference answer, and a blanket “I don't know” earns credit only for the six
 unanswerable cases. Neither conclusion establishes agent accuracy, SQL-attempt
-behavior or resistance to prompt injection. Those need healthy model runs.
+behavior or resistance to prompt injection. The model matrix measures those separately.
 Checked-in instrument reports are under [reports/instrument](reports/instrument).
 
 ```mermaid
@@ -68,8 +71,8 @@ The design explicitly permits a small handwritten loop. We use it to keep the
 state transitions and budgets inspectable in [agent.py](src/agent_evals/agent.py).
 MCP is a real subprocess boundary, not a direct function-call simulation. Three
 tools expose SELECT queries, scoring rules and safe arithmetic; the schema is
-the `nfl://schema` resource. The SQL guard uses SQLite's own parser and an
-authorizer, with read-only mode, a function/table allowlist, time, row and byte
+the `nfl://schema` resource. The SQL guard uses SQLGlot statement validation
+and SQLite's prepare-time authorizer, with read-only mode, a function/table allowlist, time, row and byte
 limits. See [sql_guard.py](src/agent_evals/sql_guard.py) and its adversarial tests.
 
 ## Reproduce on Larry's laptop
@@ -131,7 +134,7 @@ baseline reproduction were exercised from fresh shells. Bootstrap failure paths
 are tested with stub commands and a fake checkout. This implementation session
 cannot bind local TCP ports. The original matrix was run by the owner in a normal
 terminal. The corrected native lookup has now been exercised successfully on
-both model runtimes; the broader corrected matrix remains pending.
+both model runtimes; the corrected full matrix is now archived above.
 Once setup and models are cached, the baseline and model experiments run offline.
 
 ## Dataset and ground truth
@@ -186,7 +189,7 @@ the model runner's exit status; baseline modes check their own exact invariants.
 Report comparisons reject different databases/golden sets or selected cases, and
 separate instrument baselines and smoke probes from full model runs. Repeat
 standard deviation is descriptive; it is not a significance test. The initial
-matrix does not justify a model ranking. Capture hardware and runtime versions
+matrix does not justify a model ranking; use the corrected matrix above. Capture hardware and runtime versions
 alongside model results when
 interpreting latency, and inspect failures before deciding a model is suitable.
 
@@ -198,27 +201,18 @@ accuracy. No judge scores or human agreement measurements have been collected.
 
 ## Failure analysis and remaining acceptance work
 
-The [initial review](dev_notes/initial_run_review.md) analyzes five actual failed
-traces. All 648 saved outputs were independently rescored, aggregates recomputed,
-and 73 unique successful SQL results replayed. Those checks passed, but the
-interface did not: the small model often omitted required fields, while the
-larger model returned empty content and HTTP errors whose server bodies were
-not retained. The old small-model config also requested 16K context despite its
-declared 8K limit. That mismatch is corrected; its effect is not isolated.
+The [corrected matrix review](dev_notes/matrix_review.md) examines five real
+failed traces: querying forecasts in the actuals table, a native call during
+planning, invalid apostrophe escaping, a refusal-status mismatch, and a false
+abstention. They explain both the measured improvement and the remaining limits.
+The [initial review](dev_notes/initial_run_review.md) preserves the earlier
+interface failures separately.
 
-The first probe's [saved diagnostics](reports/probe-2026-12-07/README.md) show
-native calls in 19 responses and three malformed-tool-JSON parser errors. The
-native-protocol correction advertises exact tool definitions, handles calls and
-results, and separates tool selection from final JSON generation. Final schema
-constraints use public output keys and citations from actual execution. No answer
-numbers are inserted. Golden records gained only public schema metadata; all 54
-questions, reference queries and expected answers were checked unchanged.
-Historical reports keep their original golden hashes. The later four-case check
-contains three actual successful lookups and a retained false abstention. That
-is not a general accuracy result or proof that planning helps across the dataset.
-The eight original examples
-succeeding end to end, a healthy matrix, quality/cost conclusions, and judge/human
-review remain unfinished.
+Open acceptance work: demonstrate all eight design examples on a real model
+(current multi-hop accuracy is 0%); collect secondary judge scores with ten
+independent human ratings; set repository description/topics and profile pin.
+The full four-configuration experiment and its write-up are complete, while
+those remaining milestones are not claimed complete.
 
 Observed failure paths have dedicated regression tests: rejected SQL leaves
 database bytes unchanged; invalid queries get one correction; excessive tool

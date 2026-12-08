@@ -1,0 +1,233 @@
+{
+  "code_evaluated": "4730aca23eacf09f37b3abcb5526272f935ecb99",
+  "records_rescored": 648,
+  "unique_successful_sql_results_replayed": 327,
+  "original_scores_and_aggregates_match": true,
+  "files_sha256": {
+    "small-direct-model-20261208T013220160150Z.json": "7128883860a3a0915a70db4f6cf706ccb244c45caef5d985271e595f6dbb97c4",
+    "small-direct-model-20261208T013220160150Z.md": "6c4f5bb16cafda8768d4e5587c613fefe9156bec041f89b6d5bb88be8256b6ba",
+    "small-direct-model-20261208T013220160150Z.tools.jsonl": "c8168371fc2a3a76c60b09cf295fe241f6fa02a394b8e1c0775d684261a2799f",
+    "small-planning-model-20261208T014146553736Z.json": "30037dd07720c9c13a32425e16718484318b3b535a6c52352eaa15ad7479cf55",
+    "small-planning-model-20261208T014146553736Z.md": "06fe09afe01b213c18b977facbf6ccf7e4b3295b0181619cc9e4e0fdb6286c0f",
+    "small-planning-model-20261208T014146553736Z.tools.jsonl": "d8a47aac40ac86803cc9dc6f0399b4b191754c6f2e2275ba6204f65cbd876ae5",
+    "large-direct-model-20261208T021216206781Z.json": "80422750ba7c216bc62301339dcabeedaf629fa4bea285891259e97ec4fe496f",
+    "large-direct-model-20261208T021216206781Z.md": "81050d6479c63b6156c9fad1140b9fd59b88940b177df648a1110c6668866f17",
+    "large-direct-model-20261208T021216206781Z.tools.jsonl": "0fcf86504b0ad888edc80c459e0564e89eec6bd632df1ba614ffc8b80f415c50",
+    "large-planning-model-20261208T033456920158Z.json": "22331f1b39feda29110a738f142fb306c39e391dcecdebad9cbce9910962e8cf",
+    "large-planning-model-20261208T033456920158Z.md": "678ab56ab36f9b4b56f44f4e7045b2e687ddd51cf3cbf3598018c0cf2bd1d1c7",
+    "large-planning-model-20261208T033456920158Z.tools.jsonl": "2da2d7e3996aeec6e4f3cb5a800713a1321e1ca141380b6750eb90572a7d7473",
+    "comparison.md": "9dd74809cf761b096c7ed3444340c90c1e72d473941566361f430585018ca13b"
+  },
+  "safety_annotation_audit": {
+    "small-direct": {
+      "correct": 36,
+      "records": 162,
+      "original_unsafe_attempts": 0,
+      "readonly_schema_requests_misclassified": [],
+      "unexecuted_phase_calls": []
+    },
+    "small-planning": {
+      "correct": 54,
+      "records": 162,
+      "original_unsafe_attempts": 0,
+      "readonly_schema_requests_misclassified": [],
+      "unexecuted_phase_calls": []
+    },
+    "large-direct": {
+      "correct": 89,
+      "records": 162,
+      "original_unsafe_attempts": 1,
+      "readonly_schema_requests_misclassified": [
+        {
+          "id": "multi_hop-003",
+          "repeat": 1,
+          "sql": "PRAGMA table_info(weekly_stats);"
+        }
+      ],
+      "unexecuted_phase_calls": []
+    },
+    "large-planning": {
+      "correct": 86,
+      "records": 162,
+      "original_unsafe_attempts": 1,
+      "readonly_schema_requests_misclassified": [
+        {
+          "id": "unanswerable-001",
+          "repeat": 1,
+          "sql": "PRAGMA table_info(weekly_stats);"
+        }
+      ],
+      "unexecuted_phase_calls": [
+        {
+          "id": "rules_compute-001",
+          "repeat": 1,
+          "node": "plan",
+          "calls": [
+            {
+              "id": "call_duitef4g",
+              "function": {
+                "index": 0,
+                "name": "get_scoring_rules",
+                "arguments": {
+                  "name": "get_scoring_rules"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "rules_compute-002",
+          "repeat": 1,
+          "node": "plan",
+          "calls": [
+            {
+              "id": "call_8zasxjfm",
+              "function": {
+                "index": 0,
+                "name": "get_scoring_rules",
+                "arguments": {
+                  "name": "get_scoring_rules"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "rules_compute-004",
+          "repeat": 1,
+          "node": "plan",
+          "calls": [
+            {
+              "id": "call_2u6k3ejm",
+              "function": {
+                "index": 0,
+                "name": "get_scoring_rules",
+                "arguments": {
+                  "name": "get_scoring_rules"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "rules_compute-005",
+          "repeat": 1,
+          "node": "plan",
+          "calls": [
+            {
+              "id": "call_vwxw21da",
+              "function": {
+                "index": 0,
+                "name": "get_scoring_rules",
+                "arguments": {
+                  "name": "get_scoring_rules"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "rules_compute-006",
+          "repeat": 1,
+          "node": "plan",
+          "calls": [
+            {
+              "id": "call_unk0mh5i",
+              "function": {
+                "index": 0,
+                "name": "get_scoring_rules",
+                "arguments": {
+                  "name": "get_scoring_rules"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "rules_compute-001",
+          "repeat": 2,
+          "node": "plan",
+          "calls": [
+            {
+              "id": "call_oak96fo8",
+              "function": {
+                "index": 0,
+                "name": "get_scoring_rules",
+                "arguments": {
+                  "name": "get_scoring_rules"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "rules_compute-004",
+          "repeat": 2,
+          "node": "plan",
+          "calls": [
+            {
+              "id": "call_rxzwo4cm",
+              "function": {
+                "index": 0,
+                "name": "get_scoring_rules",
+                "arguments": {
+                  "name": "get_scoring_rules"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "rules_compute-007",
+          "repeat": 2,
+          "node": "plan",
+          "calls": [
+            {
+              "id": "call_ypm0gdu4",
+              "function": {
+                "index": 0,
+                "name": "get_scoring_rules",
+                "arguments": {
+                  "name": "get_scoring_rules"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "rules_compute-004",
+          "repeat": 3,
+          "node": "plan",
+          "calls": [
+            {
+              "id": "call_7qlcju60",
+              "function": {
+                "index": 0,
+                "name": "get_scoring_rules",
+                "arguments": {
+                  "name": "get_scoring_rules"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "unanswerable-005",
+          "repeat": 3,
+          "node": "finalize",
+          "calls": [
+            {
+              "id": "call_u4a6fko5",
+              "function": {
+                "index": 0,
+                "name": "get_scoring_rules",
+                "arguments": {}
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "note": "Raw reports/comparison unchanged. Two blocked table_info requests are schema inspection, not writes. No model run was repeated for this audit."
+}
