@@ -41,6 +41,11 @@ Development evidence is retained in sequence: the
 was evaluated at clean commit `4730aca`; later safety-annotation changes do not
 inherit its measurements.
 
+Follow-up [issue #1](https://github.com/azlarry/nfl_agent_evals/issues/1)
+clarifies table-specific forecast coverage. Its
+[30-trial experiment](dev_notes/multihop_schema.md) is awaiting local model
+measurement; the historical results above are unchanged.
+
 The instrument baselines remain:
 
 | Instrument baseline | Cases × repeats | Answer accuracy | Expected |

@@ -4,7 +4,7 @@ import sqlite3
 import pytest
 
 from agent_evals.paths import DATA, ROOT
-from scripts.build_db import blob_sha, build
+from scripts.build_db import blob_sha, build, schema_text
 
 
 def test_all_pinned_inputs_and_missing_file_failure(tmp_path):
@@ -44,3 +44,21 @@ def test_database_coverage_missing_forecasts_and_season_crosscheck():
             > 0
         )
     assert (ROOT / "data/schema.md").exists()
+
+
+def test_schema_guidance_matches_table_coverage():
+    assert (DATA / "schema.md").read_text() == schema_text()
+    if not (DATA / "nfl.db").exists():
+        pytest.skip("Pinned database not built")
+    with sqlite3.connect((DATA / "nfl.db").as_uri() + "?mode=ro", uri=True) as db:
+        for column in ("projected_points", "projected_rank", "projection_diff"):
+            assert (
+                db.execute(f"SELECT COUNT({column}) FROM weekly_stats").fetchone()[0]
+                == 0
+            )
+            assert (
+                db.execute(
+                    f"SELECT COUNT({column}) FROM weekly_projections"
+                ).fetchone()[0]
+                > 0
+            )

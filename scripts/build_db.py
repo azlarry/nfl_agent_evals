@@ -141,14 +141,39 @@ def build(raw, output, download=False):
         temp.replace(output)
     finally:
         temp.unlink(missing_ok=True)
+    (ROOT / "data/schema.md").write_text(schema_text())
+    print(
+        json.dumps(
+            {
+                "verified_files": len(inputs),
+                "rows": counts,
+                "season_receiving_mismatches": len(checks),
+            }
+        )
+    )
+
+
+def schema_text():
+    """Describe table semantics without case-specific queries or answers."""
     schema = [
         "# Data schema",
         "",
-        "SQLite tables: weekly_stats and "
-        "weekly_projections. Both have the columns below.",
+        "SQLite tables have shared physical column names but DIFFERENT coverage:",
+        "- weekly_stats: ACTUAL weekly results. source_points is actual fantasy "
+        "points; projected_points, projected_rank and projection_diff are always "
+        "NULL here. Never look for a forecast in weekly_stats.",
+        "- weekly_projections: FORECAST component stats and projected_points. "
+        "source_points in this table repeats actual points; it is NOT a forecast.",
+        "For an actual-minus-forecast comparison, use actual source_points from "
+        "weekly_stats and projected_points from weekly_projections. Filter missing "
+        "forecasts using weekly_projections.projected_points.",
         "",
         "Grain: season/week/position/player_id/team. Join actuals and "
         "projections on all five keys. Player names are not identifiers.",
+        "For a following-week lookup, retain each leader's player_id and position, "
+        "then find that player in weekly_stats in the following week of the same "
+        "season. A player can change teams between weeks. Keep ALL tied leaders; "
+        "do not silently choose one. Missing following-week rows remain missing.",
         "",
         "Numeric blanks in applicable source stat fields become 0; fields absent "
         "for a position are NULL. Use COALESCE for cross-position scoring.",
@@ -164,16 +189,7 @@ def build(raw, output, download=False):
         "- `week`: Regular-season week, 1–18.",
     ]
     schema.extend(f"- `{new}`: {DESCRIPTIONS[old]}" for old, new in COLUMNS.items())
-    (ROOT / "data/schema.md").write_text("\n".join(schema) + "\n")
-    print(
-        json.dumps(
-            {
-                "verified_files": len(inputs),
-                "rows": counts,
-                "season_receiving_mismatches": len(checks),
-            }
-        )
-    )
+    return "\n".join(schema) + "\n"
 
 
 def main():
