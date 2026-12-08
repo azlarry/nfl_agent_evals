@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from agent_evals.compare import compare  # noqa: E402
 from agent_evals.config import load_config  # noqa: E402
 from agent_evals.model import LocalModel  # noqa: E402
-from agent_evals.readiness import SMOKE_CASES, readiness_issues  # noqa: E402
+from agent_evals.readiness import SMOKE_CASES, assess_reports  # noqa: E402
 from agent_evals.run import run  # noqa: E402
 
 
@@ -25,8 +25,8 @@ async def preflight(configs):
             await model.close()
 
 
-def probe(configs, out_dir, case_ids, purpose):
-    reports, issues = [], {}
+def probe(configs, out_dir, case_ids, purpose, evidence_reports=()):
+    reports = []
     for config in configs:
         report = run(
             config,
@@ -38,11 +38,10 @@ def probe(configs, out_dir, case_ids, purpose):
             purpose=purpose,
         )
         reports.append(report)
-        issues[config.name] = readiness_issues(report, case_ids)
-    return reports, issues
+    return reports, assess_reports(reports, case_ids, evidence_reports)
 
 
-def save_readiness(out_dir, reports, issues, stage):
+def save_readiness(out_dir, reports, assessment, stage):
     path = out_dir / "smoke/readiness.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
@@ -50,9 +49,8 @@ def save_readiness(out_dir, reports, issues, stage):
     path.write_text(
         json.dumps(
             {
-                "ready": not any(issues.values()),
+                **assessment,
                 "stage": stage,
-                "issues": issues,
                 "report_stamps": [r["created_at"] for r in reports],
             },
             indent=2,
@@ -76,8 +74,9 @@ def main():
         for name in ("small-direct", "small-planning", "large-direct", "large-planning")
     ]
     if not a.apply:
-        print("Dry run: first 1 known-answer lookup × 4 configs; stop on failure.")
-        print("If those pass, run 8 cases × 4 configs as an integration probe.")
+        print("Dry run: first 1 lookup × 4 configs; require SQL proof per runtime.")
+        print("Quality failures stay scored; transport/setup failures stop the run.")
+        print("Then 8 cases × 4 configs as an integration probe.")
         if not a.smoke:
             print(
                 f"Then {len(configs)} configs × 54 cases × {a.repeat} repeats, "
@@ -89,26 +88,30 @@ def main():
     if a.repeat < 1:
         raise ValueError("repeat must be positive")
     asyncio.run(preflight(configs))  # No partial experiment if a model is absent.
-    connection, issues = probe(
+    connection, assessment = probe(
         configs, a.out_dir / "smoke/connection", {"lookup-001"}, "connection"
     )
-    readiness_path = save_readiness(a.out_dir, connection, issues, "connection")
-    if any(issues.values()):
+    readiness_path = save_readiness(a.out_dir, connection, assessment, "connection")
+    if not assessment["ready"]:
         print(
             "Known-answer connection check failed; broader tests were not started. "
             + str(readiness_path)
         )
         raise SystemExit(1)
-    smoke_reports, issues = probe(configs, a.out_dir / "smoke", SMOKE_CASES, "smoke")
-    readiness_path = save_readiness(a.out_dir, smoke_reports, issues, "category_probe")
-    if any(issues.values()):
+    smoke_reports, assessment = probe(
+        configs, a.out_dir / "smoke", SMOKE_CASES, "smoke", connection
+    )
+    readiness_path = save_readiness(
+        a.out_dir, smoke_reports, assessment, "category_probe"
+    )
+    if not assessment["ready"]:
         print(
             "Integration probe failed; full matrix was not started. See "
             + str(readiness_path)
         )
         raise SystemExit(1)
     if a.smoke:
-        print("Integration probe passed for all four configurations.")
+        print("Runtime readiness confirmed; quality failures remain in saved reports.")
         return
     reports = []
     for config in configs:
@@ -141,6 +144,10 @@ def main():
     if any(
         r["overall"]["accuracy"] < r["config"]["accuracy_threshold"] for r in reports
     ):
+        print(
+            "All experiment reports are complete; one or more configurations "
+            "missed the accuracy threshold. This is a quality-gate failure."
+        )
         raise SystemExit(1)
 
 

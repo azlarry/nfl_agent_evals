@@ -6,8 +6,13 @@ The focus is how to build and judge an agent: accuracy, refusals, tool errors,
 unsafe attempts, steps, latency, tokens and repeat variance are separate metrics.
 No hosted API keys are required. There is no UI or hosted service.
 
-**The first real-model matrix completed, but all four configurations failed the
-accuracy gate and showed major interface failures.** The original outputs are
+**The latest known-answer check works end to end on both local models.** Three
+configurations returned the correct 143 receiving yards with SQL evidence;
+small/direct falsely abstained and keeps its failing score. This is a capability
+check, not overall accuracy. See the [saved connection reports](reports/connection-2026-12-08/README.md).
+
+The first real-model matrix completed, but all four configurations failed the
+accuracy gate and showed major interface failures. The original outputs are
 preserved in [reports/initial-2026-12-07](reports/initial-2026-12-07).
 
 | Initial configuration | Cases × repeats | Accuracy | Repeat SD |
@@ -17,7 +22,7 @@ preserved in [reports/initial-2026-12-07](reports/initial-2026-12-07).
 | GPT-OSS 20B, direct | 54 × 3 | 14.81% | 0.00% |
 | GPT-OSS 20B, planning | 54 × 3 | 11.11% | 0.00% |
 
-No configuration produced a correct structured factual answer. Two measured
+In that initial matrix no configuration produced a correct structured factual answer. Two measured
 conclusions: the small model sometimes retrieved the correct number but failed
 the final output contract; the larger model's nonzero scores came entirely from
 unanswerable/refusal decisions, not successful NFL analysis. Empty responses and
@@ -26,8 +31,12 @@ and a short mandatory integration probe were implemented. That first probe also
 failed, but exposed the specific defect: GPT-OSS returned native tool calls that
 the application treated as empty text. The [probe review](dev_notes/probe_review.md)
 preserves that evidence separately from the [native-protocol correction](dev_notes/native_protocol_fix.md).
-The corrected native interface and earlier four-lookup gate still need live
-validation. See also the [five-trace initial review](dev_notes/initial_run_review.md).
+The native lookup correction now has three measured successes. The original gate
+was too strict: requiring every configuration to answer correctly can hide the
+planning effect the experiment is meant to measure. Runtime proof is now shared
+only across otherwise identical configurations of the same model. Quality
+failures remain scored, and broader corrected-model results are still pending.
+See also the [five-trace initial review](dev_notes/initial_run_review.md).
 
 The instrument baselines remain:
 
@@ -91,23 +100,26 @@ same executable scripts by their absolute paths; each locates its own checkout.
    ```
 
 3. **[laptop] Validate the corrected interface first.** The script first runs one
-   known-answer lookup for each of four configurations. If any fails, it stops.
-   Only if all four pass does it run the broader 32-case probe. Diagnostics are
-   under `reports/local/smoke/` (`scripts/experiments.py:92`). The smoke wrapper
-   never starts the full matrix (`scripts/smoke.sh:7`). Live validation of this
-   native-protocol revision is pending.
+   known-answer lookup for each of four configurations. It requires a successful
+   SQL-backed answer per distinct model/runtime, not universal correctness.
+   Wrong answers stay scored. Transport/session failures or missing runtime proof
+   stop the run. The broader 32-case probe follows using the same distinction.
+   Diagnostics include both blocking issues and quality failures under
+   `reports/local/smoke/` (`scripts/experiments.py:91`). The smoke wrapper never
+   starts the full matrix (`scripts/smoke.sh:7`).
 
    ```sh
    /Users/larry/Code/personal/nfl_agent_evals/scripts/smoke.sh --apply
    ```
 
-4. **[laptop] Run the full matrix after reviewing a healthy probe.** This starts
+4. **[laptop] Run the full matrix.** This includes the short readiness checks, starts
    Ollama if needed,
    verifies both model tags, runs four configurations with three repeats, and
    writes a comparison plus full JSON/Markdown reports to `reports/local/`.
    Existing servers are reused; a server started by the script is stopped on
-   exit (`scripts/experiments.sh:12`). `scripts/experiments.py:92` requires a
-   passing integration probe before the full matrix. This may
+   exit (`scripts/experiments.sh:12`). `scripts/experiments.py:91` requires
+   runtime proof before the full matrix. Poor accuracy does not cancel data
+   collection: it still makes the final quality gate return nonzero. This may
    take hours, depending on hardware and model behavior.
 
    ```sh
@@ -118,7 +130,8 @@ All four scripts are dry-run by default: omit `--apply` to preview. Setup and
 baseline reproduction were exercised from fresh shells. Bootstrap failure paths
 are tested with stub commands and a fake checkout. This implementation session
 cannot bind local TCP ports. The original matrix was run by the owner in a normal
-terminal; the native-protocol correction still needs the short real-model probe.
+terminal. The corrected native lookup has now been exercised successfully on
+both model runtimes; the broader corrected matrix remains pending.
 Once setup and models are cached, the baseline and model experiments run offline.
 
 ## Dataset and ground truth
@@ -200,8 +213,10 @@ results, and separates tool selection from final JSON generation. Final schema
 constraints use public output keys and citations from actual execution. No answer
 numbers are inserted. Golden records gained only public schema metadata; all 54
 questions, reference queries and expected answers were checked unchanged.
-Historical reports keep their original golden hashes. No improvement in live
-model accuracy is claimed until the new probe passes. The eight original examples
+Historical reports keep their original golden hashes. The later four-case check
+contains three actual successful lookups and a retained false abstention. That
+is not a general accuracy result or proof that planning helps across the dataset.
+The eight original examples
 succeeding end to end, a healthy matrix, quality/cost conclusions, and judge/human
 review remain unfinished.
 

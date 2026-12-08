@@ -20,6 +20,13 @@ def test_full_matrix_is_not_started_after_failed_probe(monkeypatch, tmp_path):
         kwargs["out_dir"].mkdir(parents=True, exist_ok=True)
         return {
             "created_at": "fixture",
+            "config": config.dict(),
+            "model_identity": {"digest": config.model},
+            "mode": "model",
+            "code": {"sha": "fixture"},
+            "dataset_commit": "data",
+            "dataset_sha256": "db",
+            "golden_sha256": "gold",
             "records": [
                 {
                     "id": i,
@@ -27,6 +34,8 @@ def test_full_matrix_is_not_started_after_failed_probe(monkeypatch, tmp_path):
                     "output": {
                         "status": "incomplete",
                         "answer": "Repeated invalid model JSON",
+                        "values": {},
+                        "citations": [],
                     },
                     "trace": [],
                 }
@@ -91,10 +100,22 @@ def test_connection_success_still_requires_broader_probe(monkeypatch, tmp_path):
                         "answer": "Agent error: HTTPStatusError"
                         if failed
                         else "Result",
+                        "values": {},
+                        "citations": [],
                     },
                 }
             )
-        return {"created_at": "fixture", "records": rows}
+        return {
+            "created_at": "fixture",
+            "records": rows,
+            "config": config.dict(),
+            "model_identity": {"digest": config.model},
+            "mode": "model",
+            "code": {"sha": "fixture"},
+            "dataset_commit": "data",
+            "dataset_sha256": "db",
+            "golden_sha256": "gold",
+        }
 
     monkeypatch.setattr(experiments, "preflight", preflight)
     monkeypatch.setattr(experiments, "run", fake_run)

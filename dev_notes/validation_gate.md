@@ -1,5 +1,10 @@
 # Early connection check before broader experiments
 
+Historical checkpoint: `053fe67` used the stricter rule below. The next live
+check produced three correct answers and one false abstention. That demonstrated
+that universal correctness was the wrong prerequisite for collecting comparison
+data. Current policy is described in [runtime_readiness.md](runtime_readiness.md).
+
 This checkpoint follows the separately committed failed-probe evidence and
 native-protocol correction. It reduces the cost of the next validation attempt.
 

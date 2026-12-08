@@ -37,7 +37,8 @@ Acceptance audit against DESIGN_SPEC.md:
 | Two conclusions about measured results | Recorded; no adoption or speed ranking justified |
 | 3–5 real model failure traces and analysis | Five analyzed in initial_run_review.md |
 | First corrected JSON probe | Completed; native-protocol mismatch confirmed |
-| Native calls + schema finalization + four-lookup gate | Implemented; **live validation pending** |
+| Native calls + schema finalization | Three successful live lookups across both models |
+| Runtime readiness without filtering poor configurations | Implemented; broader matrix pending |
 | Optional secondary judge + 10 human spot checks | Implemented; **scores/review pending** |
 | CI lint, unit tests, data regeneration, oracle/null | Passed on GitHub Actions |
 | Public repository and main branch sync | Verified on GitHub |
