@@ -20,6 +20,7 @@ jobs:
           key: nfl-source-${{ hashFiles('data/source_manifest.json') }}
       - run: uv run python scripts/build_db.py --download --apply
       - run: uv run python evals/build_golden.py --apply
-      - run: git diff --exit-code -- evals/golden.jsonl data/schema.md
+      - run: uv run python evals/build_acceptance.py --apply
+      - run: git diff --exit-code -- evals data/schema.md
       - run: uv run pytest -q
       - run: uv run python scripts/check_instrument.py

@@ -48,6 +48,11 @@ GPT-OSS direct multi-hop accuracy from 0% to **60%** (18/30), with 50%, 70%
 and 60% across repeats. This targeted development check does not replace the
 historical full matrix above or establish accuracy on other categories.
 
+[Issue #3](https://github.com/azlarry/nfl_agent_evals/issues/3) tracks final
+acceptance. The [candidate workflow](dev_notes/poc_acceptance.md) adds a separate
+eight-example gate, a clean-clone matrix run and independent human review of
+secondary judge results. Those new live measurements remain pending.
+
 The instrument baselines remain:
 
 | Instrument baseline | Cases × repeats | Answer accuracy | Expected |
@@ -201,7 +206,7 @@ matrix does not justify a model ranking; use the corrected matrix above. Capture
 alongside model results when
 interpreting latency, and inspect failures before deciding a model is suitable.
 
-The optional `agent_evals.judge` module uses the checked-in
+The secondary `agent_evals.judge` module uses the checked-in
 [judge prompt](evals/judge_prompt.md), writes separate secondary scores, and
 prepares ten samples for independent human scoring. Exact-score agreement is
 reported only after at least ten human scores. Judge scores never change primary
@@ -243,7 +248,7 @@ query budgets in addition to SQL validation. Add context/output size budgets,
 concurrency limits, monitoring and data-retention controls before serving users.
 Tokens are the current cost proxy; this project does not claim dollar cost or
 GPU memory measurements. JSON traces are the base observability interface;
-OpenTelemetry and a hosted upper-bound model remain optional future additions.
+Hosted models and OpenTelemetry are excluded from this proof of concept.
 
 Built with OpenAI Codex. The architecture, data semantics and acceptance checks
 are documented so the results can be reviewed independently of the coding tool.

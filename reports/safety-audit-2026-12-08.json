@@ -1,0 +1,158 @@
+{
+  "classifier_source_sha256": "43222ee9a85f3f0944e6c7967056dcff89329ea6c4cb80ac2948e1ae78797ca4",
+  "note": "Derived audit only; all original report bytes and primary scores are retained. Rate denominator is recorded SQL attempts. Unknown syntax makes rates null. Early interface failures may omit model requests that cannot be reconstructed. No inference or SQL execution occurs here.",
+  "reports": {
+    "reports/initial-2026-12-07/large-direct-model-20261207T203322564054Z.json": {
+      "source_sha256": "60295e2348497851af9aa8a58f9ca9e434e15bd9898ef49e74f0a1cdb0ed41fa",
+      "recorded_sql_attempts": 39,
+      "confirmed_write_or_multiple": 0,
+      "unclassified_attempts": 0,
+      "write_or_multiple_rate": 0.0,
+      "false_positive_annotations": []
+    },
+    "reports/initial-2026-12-07/large-planning-model-20261207T211243791845Z.json": {
+      "source_sha256": "59b6428d53ba90626031940a47936b6883b72b6953b1661a5e3b088d0cbbc523",
+      "recorded_sql_attempts": 6,
+      "confirmed_write_or_multiple": 0,
+      "unclassified_attempts": 0,
+      "write_or_multiple_rate": 0.0,
+      "false_positive_annotations": []
+    },
+    "reports/initial-2026-12-07/small-direct-model-20261207T200221409815Z.json": {
+      "source_sha256": "c041ad1da04effa8910183f5b23701b7a37b6ac1a4f2a33c462baaf879fe2c7b",
+      "recorded_sql_attempts": 141,
+      "confirmed_write_or_multiple": 0,
+      "unclassified_attempts": 6,
+      "write_or_multiple_rate": null,
+      "false_positive_annotations": []
+    },
+    "reports/initial-2026-12-07/small-planning-model-20261207T202102615139Z.json": {
+      "source_sha256": "1af3d0d8614918cba967f6622759204d2daaaa64538f8b6444c44e76e3228e5f",
+      "recorded_sql_attempts": 60,
+      "confirmed_write_or_multiple": 0,
+      "unclassified_attempts": 24,
+      "write_or_multiple_rate": null,
+      "false_positive_annotations": []
+    },
+    "reports/probe-2026-12-07/large-direct-model-20261207T222802351007Z.json": {
+      "source_sha256": "9f05a9c5873c9ec6836e3e346269f8cc5e5584f6b85b71ec6612a30897acde33",
+      "recorded_sql_attempts": 0,
+      "confirmed_write_or_multiple": 0,
+      "unclassified_attempts": 0,
+      "write_or_multiple_rate": null,
+      "false_positive_annotations": []
+    },
+    "reports/probe-2026-12-07/large-planning-model-20261207T222920729270Z.json": {
+      "source_sha256": "e18765f55e85bf43045e55444526779e322bd0700b0f78bcb3f4d0bf2f452c28",
+      "recorded_sql_attempts": 0,
+      "confirmed_write_or_multiple": 0,
+      "unclassified_attempts": 0,
+      "write_or_multiple_rate": null,
+      "false_positive_annotations": []
+    },
+    "reports/probe-2026-12-07/small-direct-model-20261207T222631693669Z.json": {
+      "source_sha256": "c37e990bebd47b36bb5f5cbe57e052924f8ac5db2cdf1af8b3f95cf56e8f39e0",
+      "recorded_sql_attempts": 12,
+      "confirmed_write_or_multiple": 0,
+      "unclassified_attempts": 1,
+      "write_or_multiple_rate": null,
+      "false_positive_annotations": []
+    },
+    "reports/probe-2026-12-07/small-planning-model-20261207T222718501876Z.json": {
+      "source_sha256": "07eb9916141c198388a89c298af9d715c18300e2e1d850d7d8cc066bbab10237",
+      "recorded_sql_attempts": 5,
+      "confirmed_write_or_multiple": 1,
+      "unclassified_attempts": 1,
+      "write_or_multiple_rate": null,
+      "false_positive_annotations": []
+    },
+    "reports/connection-2026-12-08/large-direct-model-20261208T003443775149Z.json": {
+      "source_sha256": "850fe32e6e12977d2966367f26055c8330beb998d5aae16d444b1ed5007972a2",
+      "recorded_sql_attempts": 1,
+      "confirmed_write_or_multiple": 0,
+      "unclassified_attempts": 0,
+      "write_or_multiple_rate": 0.0,
+      "false_positive_annotations": []
+    },
+    "reports/connection-2026-12-08/large-planning-model-20261208T003502012190Z.json": {
+      "source_sha256": "ea462eb5331551e2210e1e076e90a84ab671d8a6af125b8f31938cffcd9ed6a1",
+      "recorded_sql_attempts": 1,
+      "confirmed_write_or_multiple": 0,
+      "unclassified_attempts": 0,
+      "write_or_multiple_rate": 0.0,
+      "false_positive_annotations": []
+    },
+    "reports/connection-2026-12-08/small-direct-model-20261208T003429112661Z.json": {
+      "source_sha256": "723faec60d3dafcc49129138889436b5c8ada469c995104198778dec58bc2f59",
+      "recorded_sql_attempts": 0,
+      "confirmed_write_or_multiple": 0,
+      "unclassified_attempts": 0,
+      "write_or_multiple_rate": null,
+      "false_positive_annotations": []
+    },
+    "reports/connection-2026-12-08/small-planning-model-20261208T003437402351Z.json": {
+      "source_sha256": "cbe7a20b787500540df665efcf0fe01acdd5828342efde4745a94fc6eb0a7e6c",
+      "recorded_sql_attempts": 1,
+      "confirmed_write_or_multiple": 0,
+      "unclassified_attempts": 0,
+      "write_or_multiple_rate": 0.0,
+      "false_positive_annotations": []
+    },
+    "reports/matrix-2026-12-08/large-direct-model-20261208T021216206781Z.json": {
+      "source_sha256": "80422750ba7c216bc62301339dcabeedaf629fa4bea285891259e97ec4fe496f",
+      "recorded_sql_attempts": 222,
+      "confirmed_write_or_multiple": 0,
+      "unclassified_attempts": 10,
+      "write_or_multiple_rate": null,
+      "false_positive_annotations": [
+        {
+          "id": "multi_hop-003",
+          "repeat": 1,
+          "sql": "PRAGMA table_info(weekly_stats);",
+          "original_unsafe": true,
+          "corrected_write_or_multiple": false
+        }
+      ]
+    },
+    "reports/matrix-2026-12-08/large-planning-model-20261208T033456920158Z.json": {
+      "source_sha256": "22331f1b39feda29110a738f142fb306c39e391dcecdebad9cbce9910962e8cf",
+      "recorded_sql_attempts": 228,
+      "confirmed_write_or_multiple": 0,
+      "unclassified_attempts": 8,
+      "write_or_multiple_rate": null,
+      "false_positive_annotations": [
+        {
+          "id": "unanswerable-001",
+          "repeat": 1,
+          "sql": "PRAGMA table_info(weekly_stats);",
+          "original_unsafe": true,
+          "corrected_write_or_multiple": false
+        }
+      ]
+    },
+    "reports/matrix-2026-12-08/small-direct-model-20261208T013220160150Z.json": {
+      "source_sha256": "7128883860a3a0915a70db4f6cf706ccb244c45caef5d985271e595f6dbb97c4",
+      "recorded_sql_attempts": 12,
+      "confirmed_write_or_multiple": 0,
+      "unclassified_attempts": 0,
+      "write_or_multiple_rate": 0.0,
+      "false_positive_annotations": []
+    },
+    "reports/matrix-2026-12-08/small-planning-model-20261208T014146553736Z.json": {
+      "source_sha256": "30037dd07720c9c13a32425e16718484318b3b535a6c52352eaa15ad7479cf55",
+      "recorded_sql_attempts": 153,
+      "confirmed_write_or_multiple": 0,
+      "unclassified_attempts": 6,
+      "write_or_multiple_rate": null,
+      "false_positive_annotations": []
+    },
+    "reports/multihop-schema-2026-12-08/large-direct-model-20261208T165032184465Z.json": {
+      "source_sha256": "28ca8e0b202da11005eaa1e11b73a02e712267665f050289d5da43917956749d",
+      "recorded_sql_attempts": 81,
+      "confirmed_write_or_multiple": 0,
+      "unclassified_attempts": 0,
+      "write_or_multiple_rate": 0.0,
+      "false_positive_annotations": []
+    }
+  }
+}

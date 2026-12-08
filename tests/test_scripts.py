@@ -38,7 +38,13 @@ def test_setup_dry_run_apply_and_failures(tmp_path):
         capture_output=True,
     )
     assert result.returncode == 0
-    assert log.read_text().splitlines() == ["uv", "python", "python", "python"]
+    assert log.read_text().splitlines() == [
+        "uv",
+        "python",
+        "python",
+        "python",
+        "python",
+    ]
     log.unlink()
     env["STUB_FAIL"] = "1"
     result = subprocess.run(
