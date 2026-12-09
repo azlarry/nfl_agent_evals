@@ -72,12 +72,8 @@ the tested candidate before this is accepted as final-main reproduction proof.
 
 ## Open acceptance work
 
-- Run the candidate on local Ollama; collect 8/8 example proof and the refreshed
-  four-configuration matrix. No new accuracy numbers are claimed yet.
-- Inspect and freeze the new reports, judge output and failure analysis; update
-  the README comparison and conclusions from those measurements.
 - Have the owner independently rate the ten review items and compute agreement.
-- Verify description/topics and profile pin. Pinning may require an owner UI action.
+- Have the owner pin the repository on the GitHub profile, then verify the pin.
 - Review final code/evidence, pass CI, and verify tested-tree equality on main.
 
 Issue #3 must remain open while any of those items lacks evidence. Hosted models
@@ -119,8 +115,21 @@ The matrix and judge did not start. See the
 [frozen Studio attempt](../reports/studio-acceptance-2026-12-08/README.md) for
 the failures and the original reports.
 
-The clean local rerun at `19ff3a6` passed all eight examples and started the
+The clean local rerun at `19ff3a6` passed all eight examples and completed the
 four-configuration matrix. Its original design report and provenance are
 archived alongside the failed attempt. The pinned data, acceptance questions,
 deterministic scoring and SQL controls were unchanged by the repair. The
 local fix passed 171 tests, Ruff lint/format and the instrument checks.
+
+The [Studio matrix](../reports/studio-matrix-2026-12-08/README.md) scored all
+648 trials and replayed 238 successful SQL results after deduplicating within
+each configuration. Llama direct scored 48/162 and planning 36/162. GPT-OSS
+direct scored 141/162 and planning 150/162. The five transport failures in
+GPT-OSS direct remain scored. The Ollama process changed during the run, even
+though the version and configured model digests matched. Final-main and CI
+verification apply to the published tree and remain open for this revision.
+
+The secondary judge attempted 54 first-repeat GPT-OSS direct outputs and scored
+51. Three exceeded its evidence budget and remain unscored. The
+[blind review packet](../reports/studio-matrix-2026-12-08/human-review.md) has ten
+items for the owner. No human agreement is claimed.

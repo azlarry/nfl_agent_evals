@@ -6,31 +6,35 @@ The focus is how to build and judge an agent: accuracy, refusals, tool errors,
 unsafe attempts, steps, latency, tokens and repeat variance are separate metrics.
 No hosted API keys are required. There is no UI or hosted service.
 
-**The corrected four-configuration matrix is complete: 648 scored trials.**
-All 54 cases ran three times per configuration. Native tool calls now work, but
-forecast joins remain a major failure: every configuration scores 0% on multi-hop.
+**Mac Studio results: 648 scored trials, plus 8/8 design examples on GPT-OSS direct.**
+All 54 benchmark cases ran three times per configuration on candidate `19ff3a6`.
+The separate eight-example gate does not imply perfect benchmark accuracy.
 
 | Configuration | Accuracy | Repeat SD (pp) | p50 / p95 seconds |
 |---|---:|---:|---:|
-| Llama 8B, direct | 22.22% | 0.00 | 2.55 / 8.16 |
-| Llama 8B, planning | 33.33% | 0.00 | 7.43 / 30.97 |
-| GPT-OSS 20B, direct | 54.94% | 2.14 | 18.14 / 105.68 |
-| GPT-OSS 20B, planning | 53.09% | 4.28 | 20.42 / 86.90 |
+| Llama 8B, direct | 29.6% (48/162) | 0.0 | 3.25 / 4.66 |
+| Llama 8B, planning | 22.2% (36/162) | 0.0 | 4.84 / 13.16 |
+| GPT-OSS 20B, direct | 87.0% (141/162) | 6.4 | 10.87 / 41.47 |
+| GPT-OSS 20B, planning | 92.6% (150/162) | 0.0 | 12.27 / 47.05 |
 
-Planning improves Llama's ordinary lookups from 0% to 100%, but doubles tokens
-per question (3,196 to 6,539) and raises median latency about 2.9 times. It does
-not solve its other factual categories. GPT-OSS's 1.85 percentage-point gap is
-smaller than either configuration's repeat variability; it does not establish a
-planning benefit or disadvantage. Latency includes failures and abstentions on a
-shared laptop; it is observational rather than a controlled speed benchmark.
+Llama was exact on all lookups in both modes. Planning did not improve any
+category, used about 52% more reported tokens per question, and missed all 12
+injection-case trials that direct got right. GPT-OSS planning got 30/30 multi-hop
+trials and 18/24 rules trials, compared with 28/30 and 13/24 in direct mode. Its
+5.6-point overall lead is smaller than direct's 6.4-point repeat SD, and direct
+keeps five transport failures. This run does not isolate the effect of planning.
 
-The [complete matrix archive](reports/matrix-2026-12-08/README.md) includes category
-accuracy, configuration/digests, original traces and validation hashes. All 648
-scores and aggregates match on recomputation; 327 unique successful SQL results
-replay correctly. Two original “unsafe” flags are blocked read-only schema
-requests, not writes; the archive explains this annotation correction without
-rewriting raw evidence. GPT-OSS token totals are unknown where failed requests
-lack usage. No judge or human-agreement scores have been collected.
+The [Studio matrix archive](reports/studio-matrix-2026-12-08/README.md) includes
+category scores, runtime and model identities, original traces and validation
+hashes. The Ollama listener changed mid-run and reported the same version and
+model digests. Latency is observational, and GPT-OSS token totals and unsafe
+rates are unavailable where usage or classification is incomplete. Both Llama
+modes missed the 50% threshold and are retained in full.
+
+The [historical laptop matrix](reports/matrix-2026-12-08/README.md) stays separate.
+Its original bytes are preserved, including two old “unsafe” flags later
+identified as blocked schema inspection. The Studio has a different runtime,
+hardware and GPT-OSS artifact, so the two are not a controlled comparison.
 
 Development evidence is retained in sequence: the
 [initial failed matrix](reports/initial-2026-12-07),
@@ -46,13 +50,13 @@ clarifies table-specific forecast coverage. Its
 [30-trial experiment](reports/multihop-schema-2026-12-08/README.md) improves
 GPT-OSS direct multi-hop accuracy from 0% to **60%** (18/30), with 50%, 70%
 and 60% across repeats. This targeted development check does not replace the
-historical full matrix above or establish accuracy on other categories.
+historical full matrix or establish accuracy on other categories.
 
 [Issue #3](https://github.com/azlarry/nfl_agent_evals/issues/3) tracks final
 acceptance. GPT-OSS direct passed **8/8 design examples** in a clean Mac Studio
 clone after a 5/8 first attempt. Both attempts are preserved in the
 [Studio acceptance report](reports/studio-acceptance-2026-12-08/README.md).
-This acceptance result is separate from the historical matrix above.
+This acceptance result is also separate from the 54-question benchmark.
 
 Moving to another Mac: [Studio setup and continuation](dev_notes/mac_studio_handoff.md)
 checks the development tools, provisions missing configured models, verifies
@@ -214,9 +218,10 @@ interpreting latency, and inspect failures before deciding a model is suitable.
 
 The secondary `agent_evals.judge` module uses the checked-in
 [judge prompt](evals/judge_prompt.md), writes separate secondary scores, and
-prepares ten samples for independent human scoring. Exact-score agreement is
-reported only after at least ten human scores. Judge scores never change primary
-accuracy. No judge scores or human agreement measurements have been collected.
+prepares ten samples for independent human scoring. The Studio judge scored
+51 of 54 first-repeat GPT-OSS direct outputs and left three over-budget items
+unscored. Judge scores never change primary accuracy. Human agreement remains
+unmeasured until ten independent scores are returned.
 
 ## Failure analysis and remaining acceptance work
 
@@ -225,13 +230,14 @@ failed traces: querying forecasts in the actuals table, a native call during
 planning, invalid apostrophe escaping, a refusal-status mismatch, and a false
 abstention. They explain both the measured improvement and the remaining limits.
 The [initial review](dev_notes/initial_run_review.md) preserves the earlier
-interface failures separately.
+interface failures separately. The [Studio review](reports/studio-matrix-2026-12-08/README.md)
+describes five newer failures, including incorrect tackle weighting, unsupported
+rules-only answers and an unavailable forecast period replaced with historical data.
 
-Remaining issue #3 work includes the refreshed four-configuration matrix,
-secondary judge scores and ten independent human ratings, the profile pin,
-and final-main reproduction. The repository description and topics have
-been verified. See [the acceptance audit](dev_notes/poc_acceptance.md) for
-the evidence and current status.
+The Studio matrix and design gate ran in a clean candidate clone. Ten owner
+ratings, the profile pin and final-main reproduction are still required.
+The repository description and topics have been verified. See
+[the acceptance audit](dev_notes/poc_acceptance.md) for current status.
 
 Observed failure paths have dedicated regression tests: rejected SQL leaves
 database bytes unchanged; invalid queries get one correction; excessive tool

@@ -33,15 +33,15 @@ Acceptance audit against DESIGN_SPEC.md:
 | Bounded agent and structured cited answers | Implemented; scripted tests pass |
 | All eight design examples succeeding on a real model | Studio GPT-OSS direct passed 8/8 on local revision `19ff3a6` |
 | JSON/Markdown reports, metrics, category comparison | Implemented; baseline + initial and corrected model reports |
-| Four model configurations, repeat 3, example reports | Completed; corrected GPT-OSS configs pass 50%, Llama fails |
-| Two conclusions about measured results | Recorded in corrected matrix archive; no adoption claim |
-| 3–5 real model failure traces and analysis | Five corrected traces in matrix_review.md; initial review retained |
+| Four model configurations, repeat 3, example reports | Studio 648/648 retained and rescored; GPT-OSS configs pass 50%, Llama configs miss |
+| Two conclusions about measured results | Recorded in Studio matrix archive; repeat variation and runtime change limit comparison |
+| 3–5 real model failure traces and analysis | Five Studio failures documented; historical analyses retained |
 | First corrected JSON probe | Completed; native-protocol mismatch confirmed |
 | Native calls + schema finalization | Three successful live lookups across both models |
 | Runtime readiness without filtering poor configurations | Implemented; corrected 648-record matrix complete |
-| Secondary judge + 10 human spot checks | Implemented; **scores/review pending** |
-| CI lint, unit tests, data regeneration, oracle/null | Passed on GitHub Actions |
-| Public repository and main branch sync | Verified on GitHub |
+| Secondary judge + 10 human spot checks | Local judge scored 51/54; independent human ratings and agreement pending |
+| CI lint, unit tests, data regeneration, oracle/null | 171 tests, lint, pinned rebuild and oracle/null passed locally; Actions verified at published `5951c11` only |
+| Public repository and main branch sync | Public repo verified; candidate not merged and final-main reproduction unverified |
 | Repository description/topics | Applied and verified on the public repository |
 | Pin repository on personal profile | Requires profile UI; not claimed complete |
 
@@ -65,7 +65,7 @@ prompt injection. Zero unsafe attempts from an oracle that never calls tools is
 reported as undefined (null), not a measured 0% model unsafe-call rate.
 
 Issue #3 candidate implementation and remaining acceptance are tracked in
-[poc_acceptance.md](poc_acceptance.md). The Studio design results are archived
-separately from the historical matrix. The refreshed matrix, independent
-human ratings, profile pin and final-main reproduction remain open. Hosted
-models and OpenTelemetry are excluded from the proof of concept.
+[poc_acceptance.md](poc_acceptance.md). The Studio design results and refreshed
+matrix are archived separately from the historical results. Independent human
+ratings, profile pin and final-main reproduction remain open. Hosted models
+and OpenTelemetry are excluded from the proof of concept.

@@ -1,0 +1,26 @@
+{
+  "time_zone": "UTC-07:00",
+  "initial_listener": {
+    "started_at": "2026-12-08T15:59:25.896-07:00",
+    "ollama_version": "0.32.1",
+    "source": "validation clone reports/local/ollama.log"
+  },
+  "last_initial_listener_chat": {
+    "logged_at": "2026-12-08T16:37:39-07:00",
+    "http_status": 500
+  },
+  "replacement_listener": {
+    "started_at": "2026-12-08T16:37:40.627-07:00",
+    "ollama_version": "0.32.1",
+    "source": "local Ollama app server log"
+  },
+  "replacement_model_digests": {
+    "llama3-groq-tool-use:8b": "36211dad2b153f09fe2b0c5f3e4e82ee83d27db68e3a00006cd934dfdc5057a4",
+    "gpt-oss:20b": "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe"
+  },
+  "direct_first_repeat_transport_failures": {
+    "RemoteProtocolError": 1,
+    "ConnectError": 4
+  },
+  "notes": "The listener changed and later served the same version and model artifacts. Why the process changed and configuration equivalence are not established. Transport failures are retained as failures. Latencies are observational and span a runtime transition."
+}

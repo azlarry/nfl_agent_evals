@@ -2,24 +2,27 @@
 
 Repository: https://github.com/azlarry/nfl_agent_evals
 Work item: https://github.com/azlarry/nfl_agent_evals/issues/3
-Work branch: `fix/3-poc-acceptance`. The `studio` branch is an identical bootstrap
-alias, not a separate implementation. No issue #3 candidate has been merged.
+Work branch: `fix/3-poc-acceptance`. `studio` is a bootstrap alias for the
+published `5951c11`, not a separate implementation. The Studio added local
+commits on the work branch. No issue #3 candidate has been merged.
 
 ## Current state
 
 Issue #1 / PR #2 are complete. The historical four-config matrix is preserved
 under `reports/matrix-2026-12-08`; the later forecast-schema experiment improved
 GPT-OSS direct multi-hop accuracy from 0/30 to 18/30. That result belongs to
-`2ecbb1a`, not to the newer candidate. The latest live issue #3 acceptance/matrix
-run has not been collected. Do not describe issue #3 as complete.
+`2ecbb1a`, not to the newer candidate. The Studio candidate at `19ff3a6` passed
+8/8 design examples and ran all 648 matrix trials. The local judge scored 51 of
+54 outputs. See the [Studio results](../reports/studio-matrix-2026-12-08/README.md)
+for numbers and limitations. Human agreement, profile pinning and final-main
+verification remain open.
 
 Issue #3 candidate changes are committed: separate safety-policy/unsafe metrics,
 historical audit, shorter grounded citations, bounded phase repair, clarified
 data semantics, eight generated design examples, and a gated full-matrix/judge
-workflow. Before the Studio handoff, 157 tests and candidate CI passed.
-The Studio setup adds provisioning/validation tests: 168 local tests pass.
-Consult the latest CI for verification of the published candidate. Primary questions/configs/scoring remain unchanged except for
-the separate design-acceptance examples and documented agent improvements.
+workflow. The Studio repair passed 171 local tests, Ruff and instrument
+checks. GitHub Actions passed for published `5951c11`, not for the newer local
+commits. The primary questions, configs and deterministic scorer are unchanged.
 
 Read `AGENTS.md`, `DESIGN_SPEC.md`, `dev_notes/poc_acceptance.md` and the issue
 before continuing. Git identity is `larry.stallman` with GitHub's private
@@ -81,9 +84,8 @@ contains `reports/local/poc/ledger.json`, full reports and `human-review.md`.
 These ignored local files are machine-local. The Studio starts a new run; it
 does not assume laptop caches, virtual environments or uncommitted files exist.
 
-Remaining work: run/inspect/freeze Studio evidence, obtain ten owner ratings,
-compute judge agreement, verify repo description/topics/profile pin, refresh
-README results, review final code/evidence and verify tested-tree equality on
-main. Update issue #3 accurately; do not close it while any evidence is missing.
-Record that hardware/runtime changed. Do not claim a speed improvement from
-uncontrolled cross-machine latency comparisons.
+Remaining work: obtain ten owner ratings, compute exact-score agreement, verify
+the profile pin, review final code/evidence and verify CI and clean-main
+reproduction. Description and topics are already verified. Do not close issue
+#3 while any evidence is missing. Studio and laptop runs used different hardware,
+runtime and GPT-OSS digests. Do not claim a controlled speed improvement.
