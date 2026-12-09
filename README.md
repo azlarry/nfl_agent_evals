@@ -97,7 +97,7 @@ the `nfl://schema` resource. The SQL guard uses SQLGlot statement validation
 and SQLite's prepare-time authorizer, with read-only mode, a function/table allowlist, time, row and byte
 limits. See [sql_guard.py](src/agent_evals/sql_guard.py) and its adversarial tests.
 
-## Reproduce on Larry's laptop
+## Verify Development Configuration and Tooling
 
 Prerequisites: uv, Ollama, internet for the initial dependency/data download,
 and enough RAM for the selected local models. The configured model tags are
@@ -105,26 +105,24 @@ and enough RAM for the selected local models. The configured model tags are
 files. Presence of files is not a performance measurement. The server must have
 both tags available; the scripts deliberately do not download large models.
 
-The following absolute paths are for the existing checkout on Larry's laptop.
-They work from a fresh terminal in any directory. In another clone, invoke the
-same executable scripts by their absolute paths; each locates its own checkout.
+Run the following commands from the root of your `nfl_agent_evals` checkout.
 
-1. **[laptop] Setup.** Installs locked dependencies with Python 3.12, verifies all
+1. **Set up the environment.** Installs locked dependencies with Python 3.12, verifies all
    296 pinned CSV hashes, builds the database and golden set, and validates the
    instrument (`scripts/setup.sh:12–15`). Existing generated data is backed up.
 
    ```sh
-   /Users/larry/Code/personal/nfl_agent_evals/scripts/setup.sh --apply
+   ./scripts/setup.sh --apply
    ```
 
-2. **[laptop] Reproduce the measured baseline report.** Three complete oracle and
+2. **Reproduce the measured baseline report.** Three complete oracle and
    null repeats; no inference server needed (`scripts/baseline.sh:13–15`).
 
    ```sh
-   /Users/larry/Code/personal/nfl_agent_evals/scripts/baseline.sh --apply
+   ./scripts/baseline.sh --apply
    ```
 
-3. **[laptop] Validate the corrected interface first.** The script first runs one
+3. **Verify the model and tool connection.** The script first runs one
    known-answer lookup for each of four configurations. It requires a successful
    SQL-backed answer per distinct model/runtime, not universal correctness.
    Wrong answers stay scored. Transport/session failures or missing runtime proof
@@ -134,10 +132,10 @@ same executable scripts by their absolute paths; each locates its own checkout.
    starts the full matrix (`scripts/smoke.sh:7`).
 
    ```sh
-   /Users/larry/Code/personal/nfl_agent_evals/scripts/smoke.sh --apply
+   ./scripts/smoke.sh --apply
    ```
 
-4. **[laptop] Run the full matrix.** This includes the short readiness checks, starts
+4. **Run the full matrix.** This includes the short readiness checks, starts
    Ollama if needed,
    verifies both model tags, runs four configurations with three repeats, and
    writes a comparison plus full JSON/Markdown reports to `reports/local/`.
@@ -148,16 +146,12 @@ same executable scripts by their absolute paths; each locates its own checkout.
    take hours, depending on hardware and model behavior.
 
    ```sh
-   /Users/larry/Code/personal/nfl_agent_evals/scripts/experiments.sh --apply
+   ./scripts/experiments.sh --apply
    ```
 
-All four scripts are dry-run by default: omit `--apply` to preview. Setup and
-baseline reproduction were exercised from fresh shells. Bootstrap failure paths
-are tested with stub commands and a fake checkout. This implementation session
-cannot bind local TCP ports. The original matrix was run by the owner in a normal
-terminal. The corrected native lookup has now been exercised successfully on
-both model runtimes; the corrected full matrix is now archived above.
-Once setup and models are cached, the baseline and model experiments run offline.
+All four scripts are dry-run by default. Omit `--apply` to preview. Once setup
+is complete and the models are installed, the baseline and model experiments
+run offline.
 
 ## Dataset and ground truth
 
