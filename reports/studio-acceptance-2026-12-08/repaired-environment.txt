@@ -1,0 +1,9 @@
+source_sha=19ff3a62f5edb579fd8f7bb119bae8832a504e7f
+source_tree=121429c6faa8fc1c44e927df0afdcb82fa3cb126
+cpu_model=Apple M4 Max
+memory_bytes=137438953472
+os_version=27.2.1
+ollama_client_version=Warning: could not connect to a running Ollama instance
+Warning: client version is 0.32.1
+Validation clone created from the local committed candidate.
+Latency is observational; machine load was not controlled.

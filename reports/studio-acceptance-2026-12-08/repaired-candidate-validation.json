@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "code": {
+      "sha": "19ff3a62f5edb579fd8f7bb119bae8832a504e7f",
+      "dirty": false
+    },
+    "schema_sha256": "2e82c5b630c4c6f0c37b66450625be7fd2e90e218874eff8cbe907a0361b2067",
+    "golden_sha256": "446f594d924302f7ae4a2633083e0129338743df5d394f373c8094baaf540114",
+    "acceptance_sha256": "8810758bed5233ecae375314b52a666419340cbf99361ad44d41b412cb9e3e9d",
+    "dataset_sha256": "5d1c518d7f3e308e975886c15d5eca818c218b353d3e6e9a08d347321596e34d"
+  },
+  "status": "design_accepted",
+  "model_identity": {
+    "model": "gpt-oss:20b",
+    "digest": "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe",
+    "details": {
+      "parent_model": "dhiltgen/gpt-oss:20b-llamacpp",
+      "format": "gguf",
+      "family": "gpt-oss",
+      "families": [
+        "gpt-oss"
+      ],
+      "parameter_size": "20.9B",
+      "quantization_level": "MXFP4",
+      "context_length": 131072,
+      "embedding_length": 2880
+    },
+    "verified": true
+  },
+  "stages": {
+    "instrument-oracle": {
+      "report": "large-direct-oracle-20261208T225927962461Z.json",
+      "sha256": "e5417951c02fd1f458e7281860cbb42d0f99785b5e9b045796b938c46a266763",
+      "validation": {
+        "records_rescored": 162,
+        "unique_sql_results_replayed": 0
+      }
+    },
+    "instrument-null": {
+      "report": "large-direct-null-20261208T225928450584Z.json",
+      "sha256": "b9b2771f8789d1f97710389a3ff817a57f355d86d5879806cd820c7ab73eafd9",
+      "validation": {
+        "records_rescored": 162,
+        "unique_sql_results_replayed": 0
+      }
+    },
+    "design-acceptance": {
+      "report": "large-direct-model-20261208T225928510180Z.json",
+      "sha256": "22eebf49b1a1dc55471b3a08b1c1c1e36fd866c5a035eeb8f4ccf1c00d48b79a",
+      "validation": {
+        "records_rescored": 8,
+        "unique_sql_results_replayed": 6
+      }
+    }
+  },
+  "files_sha256": {
+    "large-direct-model-20261208T225928510180Z.json": "22eebf49b1a1dc55471b3a08b1c1c1e36fd866c5a035eeb8f4ccf1c00d48b79a",
+    "large-direct-model-20261208T225928510180Z.md": "8765c8ce3110b7545a4ec686afc024903f15ff6de34bbfc8d2021af6219e0eb4",
+    "large-direct-model-20261208T225928510180Z.tools.jsonl": "19e1b67f14f4675c79c53818c3536c94d2f32e4e083f71bffcda42e0421dc16d",
+    "repaired-environment.txt": "d0075d1573916b780112304d4e3c26a2530976c4eaaed8bb13291df95c7e7b82"
+  },
+  "note": "Acceptance only. Matrix and judge are recorded separately; instrument raw reports remain in the validation clone."
+}

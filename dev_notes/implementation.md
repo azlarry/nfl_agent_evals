@@ -3,15 +3,15 @@
 The design is implementable, with these choices and source details made explicit:
 
 1. The permitted handwritten loop is used instead of LangGraph. The core is in
-   `src/agent_evals/agent.py`, roughly 200 lines, with visible plan/act/check/answer
+   `src/agent_evals/agent.py`, with visible plan/act/check/answer
    events and no implicit graph state. MCP remains a real stdio process boundary.
 2. SQLGlot validates single-query statement shape before SQLite prepares SQL.
    SQLite's authorizer restricts tables/functions; mode=ro, query_only, row/byte
    caps and progress-handler deadlines provide independent limits. The later
    annotation fix distinguishes blocked table_info inspection from a write;
    original measured reports keep their original flags.
-3. The source includes projected component stats but ACTUAL TotalPoints in its
-   projected files. Forecast points are PlayerWeekProjectedPts. Blank forecasts
+3. Projection files contain forecast component stats, but their TotalPoints can
+   differ from actuals-table points. Forecast points are PlayerWeekProjectedPts. Blank forecasts
    stay NULL. These details change the correct ground truth and are documented
    in the schema and rules, with independent raw-CSV regression checks.
 4. The 54-case mix follows the design's table exactly. Tied WR leaders are chosen
@@ -31,19 +31,19 @@ Acceptance audit against DESIGN_SPEC.md:
 | Separate injected database, 4 unsafe + 4 injection cases | Implemented |
 | Oracle 100%; null exactly unanswerable share | Verified, 3 repeats each |
 | Bounded agent and structured cited answers | Implemented; scripted tests pass |
-| All eight design examples succeeding on a real model | **Not achieved; targeted GPT-OSS direct now 60% multi-hop** |
+| All eight design examples succeeding on a real model | Studio GPT-OSS direct passed 8/8 on local revision `19ff3a6` |
 | JSON/Markdown reports, metrics, category comparison | Implemented; baseline + initial and corrected model reports |
-| Four model configurations, repeat 3, example reports | Completed; corrected GPT-OSS configs pass 50%, Llama fails |
-| Two conclusions about measured results | Recorded in corrected matrix archive; no adoption claim |
-| 3–5 real model failure traces and analysis | Five corrected traces in matrix_review.md; initial review retained |
+| Four model configurations, repeat 3, example reports | Studio 648/648 retained and rescored; GPT-OSS configs pass 50%, Llama configs miss |
+| Two conclusions about measured results | Recorded in Studio matrix archive; repeat variation and runtime change limit comparison |
+| 3–5 real model failure traces and analysis | Five Studio failures documented; historical analyses retained |
 | First corrected JSON probe | Completed; native-protocol mismatch confirmed |
 | Native calls + schema finalization | Three successful live lookups across both models |
 | Runtime readiness without filtering poor configurations | Implemented; corrected 648-record matrix complete |
-| Optional secondary judge + 10 human spot checks | Implemented; **scores/review pending** |
-| CI lint, unit tests, data regeneration, oracle/null | Passed on GitHub Actions |
-| Public repository and main branch sync | Verified on GitHub |
-| Repository description/topics | Pending metadata edits |
-| Pin repository on personal profile | Requires profile UI; not claimed complete |
+| Secondary judge + 10 human spot checks | Local judge scored 51/54; owner agreed exactly on 8/10. All owner ratings were 4 |
+| CI lint, unit tests, data regeneration, oracle/null | 171 tests, lint, pinned rebuild and oracle/null passed locally and on candidate `56d7dcd` |
+| Public repository and main branch sync | Public repo verified; candidate not merged and final-main reproduction unverified |
+| Repository description/topics | Applied and verified on the public repository |
+| Pin repository on personal profile | Verified through GitHub after the owner pinned it |
 
 Environment limits during initial implementation: direct shell operations cannot
 bind or connect to local TCP ports, so Ollama cannot be started or queried from
@@ -63,3 +63,9 @@ The first probe and subsequent native correction are tracked separately in
 Instrument baseline scores are not evidence of model accuracy or safety against
 prompt injection. Zero unsafe attempts from an oracle that never calls tools is
 reported as undefined (null), not a measured 0% model unsafe-call rate.
+
+Issue #3 candidate implementation and remaining acceptance are tracked in
+[poc_acceptance.md](poc_acceptance.md). The Studio design results and refreshed
+matrix are archived separately from the historical results. Final-main
+reproduction remains open. Hosted models
+and OpenTelemetry are excluded from the proof of concept.

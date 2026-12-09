@@ -37,8 +37,8 @@ FIELDS = [
     (
         "TotalPoints",
         "source_points",
-        "ACTUAL source fantasy points in BOTH tables; "
-        "NOT project PPR points and NOT a projection.",
+        "Source TotalPoints; use weekly_stats for actuals. Projection-table "
+        "values can differ. NOT project PPR points and NOT a forecast.",
     ),
     ("PlayerWeekProjectedPts", "projected_points", "Source projected fantasy points."),
     ("ProjectedRank", "projected_rank", "Source projected ranking."),

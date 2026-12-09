@@ -1,7 +1,7 @@
 # Design Spec: Multi-Step Analyst Agent with Evals
 
 Working name: `nfl_agent_evals`
-Status: draft for implementation
+Status: implementation complete in part; remaining acceptance tracked in issue #3
 Owner: Larry Stallman
 
 ## 1. Why this project exists
@@ -153,8 +153,8 @@ two open-weight models of different sizes (for example, a ~3B and a ~20B model) 
 report can show where accuracy, speed and model size trade off. The model is a config
 value; no code changes to swap it.
 
-Optionally add one hosted model as an upper-bound baseline. It must stay optional, so
-the repo runs fully offline by default.
+Proof-of-concept decision: hosted-model baselines are excluded. Use the two local
+model families; no hosted API keys are required.
 
 ## 6. Configuration
 
@@ -264,8 +264,8 @@ Before trusting any comparison:
 
 - Each run writes a full trace per question: plan, every tool call with arguments and
   results, retries, final output, timing and tokens.
-- Optional: emit OpenTelemetry spans (OpenInference conventions) so traces can be viewed
-  in Arize Phoenix or any OTLP viewer. Keep it optional so the base install stays small.
+- Proof-of-concept decision: OpenTelemetry/OTLP integration is excluded. Keep the
+  local JSON/Markdown trace workflow.
 
 ## 9. Repo layout
 
@@ -349,6 +349,6 @@ Sized for a weekend plus a couple of evenings.
 
 1. LangGraph or a hand-written loop (default: LangGraph).
 2. Which two local models to compare; pick based on what runs well on your Mac.
-3. Whether to include a hosted model as an optional upper-bound baseline.
+3. Hosted upper-bound baseline: excluded for this proof of concept.
 4. Repo name. `nfl_agent_evals` matches the existing naming style; something broader
    like `agent_evals_harness` reads more like a reusable tool.

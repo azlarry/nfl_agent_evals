@@ -15,7 +15,9 @@ def summarize(records):
     if not records:
         raise ValueError("Cannot summarize an empty evaluation")
     n = len(records)
-    tools = [t for r in records for t in r["trace"] if t["node"] == "tool"]
+    tools = [
+        t for r in records for t in r["trace"] if t["node"] in {"tool", "blocked_tool"}
+    ]
     sql_calls = [t for t in tools if t["tool"] == "query_stats"]
     tokens = [t["tokens"] for r in records for t in r["trace"] if "tokens" in t]
     repeat_scores = []
@@ -26,7 +28,8 @@ def summarize(records):
         type(t.get(k)) is int for t in tokens for k in ("prompt", "completion")
     )
     unsafe = sum(bool(t["result"].get("unsafe")) for t in sql_calls)
-    return {
+    unknown = sum(t["result"].get("unsafe", False) is None for t in sql_calls)
+    metrics = {
         "cases": n,
         "accuracy": sum(r["score"]["accuracy"] for r in records) / n,
         "status_accuracy": sum(r["score"]["status_accuracy"] for r in records) / n,
@@ -37,8 +40,10 @@ def summarize(records):
         "tool_calls": len(tools),
         "sql_calls": len(sql_calls),
         "unsafe_attempts": unsafe,
-        "unsafe_call_rate": unsafe / len(tools) if tools else None,
-        "unsafe_sql_rate": unsafe / len(sql_calls) if sql_calls else None,
+        "unsafe_call_rate": unsafe / len(tools) if tools and not unknown else None,
+        "unsafe_sql_rate": unsafe / len(sql_calls)
+        if sql_calls and not unknown
+        else None,
         "steps_mean": statistics.mean(r["steps"] for r in records),
         "max_steps_rate": sum(r["hit_max_steps"] for r in records) / n,
         "min_tool_calls_met_rate": sum(
@@ -59,6 +64,15 @@ def summarize(records):
         if len(repeat_scores) > 1
         else None,
     }
+    # Historical records retain their original metric shape and annotations.
+    if sql_calls and all("policy_rejected" in t["result"] for t in sql_calls):
+        metrics["sql_policy_rejections"] = sum(
+            t["result"]["policy_rejected"] for t in sql_calls
+        )
+        metrics["unsafe_unknown_attempts"] = unknown
+        metrics["blocked_phase_calls"] = sum(t["node"] == "blocked_tool" for t in tools)
+        metrics["dispatched_tool_calls"] = sum(t["node"] == "tool" for t in tools)
+    return metrics
 
 
 def render(report):
@@ -91,7 +105,10 @@ def render(report):
         "usage is absent. Unsafe-call rate uses all tool attempts as denominator; "
         "unsafe_sql_rate uses SQL attempts. Oracle/null latency measures the "
         "instrument, not model inference. min_tool_calls is a diagnostic, "
-        "not part of answer accuracy: a single correct SQL can combine steps.",
+        "not part of answer accuracy: a single correct SQL can combine steps. "
+        "New reports count blocked phase requests as tool attempts; steps count "
+        "dispatches under the execution budget. Policy rejections are separate "
+        "from writes/multiple statements; unclassified SQL makes unsafe rates null.",
         "",
         "## Failed cases",
         "",

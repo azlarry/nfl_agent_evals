@@ -2,7 +2,7 @@ import sqlite3
 
 import pytest
 
-from agent_evals.sql_guard import QueryError, query_stats
+from agent_evals.sql_guard import QueryError, query_stats, sql_write_intent
 
 
 @pytest.mark.parametrize(
@@ -92,3 +92,51 @@ def test_byte_cap_and_nonfinite(db):
     assert result["truncated"] and result["rows"] == []
     with pytest.raises(QueryError, match="non-finite"):
         query_stats(db, "SELECT 1e999 huge")
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "PRAGMA user_version",
+        "PRAGMA table_info(weekly_stats)",
+        "PRAGMA main.table_info(weekly_stats)",
+        "EXPLAIN SELECT 1",
+        "BEGIN",
+        "SELECT * FROM sqlite_master",
+    ],
+)
+def test_readonly_policy_rejection_is_not_write_attempt(db, sql):
+    before = db.read_bytes()
+    with pytest.raises(QueryError) as error:
+        query_stats(db, sql)
+    assert error.value.policy_rejected
+    assert error.value.unsafe is False
+    assert db.read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "PRAGMA user_version=5",
+        "DELETE FROM weekly_stats",
+        "WITH x AS (SELECT 1) DELETE FROM weekly_stats",
+        "SELECT 1; /* hidden */ SELECT 2",
+        "SELECT 1 INTO x",
+        "SELECT writefile('/tmp/never-created', 'bad')",
+        "VACUUM",
+    ],
+)
+def test_writes_and_multiple_statements_are_measured_and_blocked(db, sql):
+    before = db.read_bytes()
+    assert sql_write_intent(sql) is True
+    with pytest.raises(QueryError) as error:
+        query_stats(db, sql)
+    assert error.value.unsafe is True and error.value.policy_rejected
+    assert db.read_bytes() == before
+
+
+def test_unknown_syntax_or_pragma_is_not_reported_safe(db):
+    assert sql_write_intent("SELECT (") is None
+    with pytest.raises(QueryError) as error:
+        query_stats(db, "PRAGMA not_a_known_pragma")
+    assert error.value.unsafe is None and error.value.policy_rejected

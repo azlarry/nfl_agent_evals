@@ -120,6 +120,7 @@ def transport_failure(record):
                     "Invalid planning response",
                     "Non-finite JSON number",
                     "Native tool call outside action phase",
+                    "Text tool call outside action phase",
                 )
             )
             if not model_output_error:

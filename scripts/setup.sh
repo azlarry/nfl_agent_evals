@@ -12,4 +12,5 @@ export UV_CACHE_DIR="$ROOT/.cache/uv"
 uv sync --frozen --python 3.12
 "$ROOT/.venv/bin/python" "$ROOT/scripts/build_db.py" --download --apply
 "$ROOT/.venv/bin/python" "$ROOT/evals/build_golden.py" --apply
+"$ROOT/.venv/bin/python" "$ROOT/evals/build_acceptance.py" --apply
 "$ROOT/.venv/bin/python" "$ROOT/scripts/check_instrument.py"

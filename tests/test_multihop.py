@@ -1,6 +1,7 @@
 import copy
 import json
 import os
+import shutil
 import subprocess
 import sys
 
@@ -18,6 +19,33 @@ def baseline_subset():
     cases = multihop.selected_cases()
     report["records"] = [r for r in report["records"] if r["id"] in cases]
     return report, cases
+
+
+@pytest.fixture
+def portable_workflow_baseline(monkeypatch, tmp_path):
+    # SQLite file bytes can differ across builds even when historical queries
+    # replay identically. Simulate a baseline made on this runtime without
+    # changing the historical evidence or the production hash checks.
+    source = multihop.BASELINE
+    report = json.loads(source.read_text())
+    root = tmp_path / "fixture-checkout"
+    data = root / "data"
+    data.mkdir(parents=True)
+    db = data / "nfl.db"
+    shutil.copyfile(DATA / "nfl.db", db)
+    (data / "schema.md").symlink_to(DATA / "schema.md")
+    for name in ("configs", "evals"):
+        (root / name).symlink_to(ROOT / name, target_is_directory=True)
+    report["dataset_sha256"] = multihop.digest(db)
+    baseline = root / source.relative_to(ROOT)
+    baseline.parent.mkdir(parents=True)
+    baseline.write_text(json.dumps(report))
+    (baseline.parent / "validation.json").write_text(
+        json.dumps({"files_sha256": {baseline.name: multihop.digest(baseline)}})
+    )
+    monkeypatch.setattr(multihop, "ROOT", root)
+    monkeypatch.setattr(multihop, "BASELINE", baseline)
+    return db
 
 
 def test_historical_subset_is_complete_and_replays():
@@ -90,7 +118,9 @@ def test_dry_run_has_no_model_or_writes(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("passing", [False, True])
-def test_targeted_run_saves_validated_results_and_gate(monkeypatch, tmp_path, passing):
+def test_targeted_run_saves_validated_results_and_gate(
+    monkeypatch, tmp_path, passing, portable_workflow_baseline
+):
     baseline, cases = baseline_subset()
     calls = []
 
@@ -151,7 +181,9 @@ def test_targeted_run_saves_validated_results_and_gate(monkeypatch, tmp_path, pa
     assert result["accuracy_change_pp"] == (100 if passing else 0)
 
 
-def test_changed_model_digest_stops_before_inference(monkeypatch, tmp_path):
+def test_changed_model_digest_stops_before_inference(
+    monkeypatch, tmp_path, portable_workflow_baseline
+):
     async def identity(config):
         return {"digest": "different"}
 
@@ -161,6 +193,24 @@ def test_changed_model_digest_stops_before_inference(monkeypatch, tmp_path):
     monkeypatch.setattr(multihop, "provenance", lambda: {"dirty": False})
     monkeypatch.setattr(multihop, "identity", identity)
     monkeypatch.setattr(multihop, "run", forbidden)
-    with pytest.raises(ValueError, match="digest"):
-        multihop.run_experiment(tmp_path, True)
-    assert not list(tmp_path.iterdir())
+    destination = tmp_path / "results"
+    with pytest.raises(ValueError, match="Model digest differs"):
+        multihop.run_experiment(destination, True)
+    assert not destination.exists()
+
+
+def test_changed_database_digest_stops_before_model_preflight(
+    monkeypatch, tmp_path, portable_workflow_baseline
+):
+    with portable_workflow_baseline.open("ab") as db:
+        db.write(b"changed")
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("Model preflight should not start")
+
+    monkeypatch.setattr(multihop, "provenance", lambda: {"dirty": False})
+    monkeypatch.setattr(multihop, "identity", forbidden)
+    destination = tmp_path / "results"
+    with pytest.raises(ValueError, match="Database differs from baseline"):
+        multihop.run_experiment(destination, True)
+    assert not destination.exists()

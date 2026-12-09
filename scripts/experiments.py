@@ -71,7 +71,18 @@ def main():
         "--multi-hop", action="store_true", help="Only run the issue #1 experiment"
     )
     p.add_argument("--out-dir", type=Path, default=ROOT / "reports/local")
+    p.add_argument("--poc", action="store_true", help="Issue #3 acceptance workflow")
+    p.add_argument(
+        "--retry", action="store_true", help="Record a new acceptance attempt"
+    )
     a = p.parse_args()
+    if a.poc:
+        if a.smoke or a.multi_hop:
+            p.error("--poc cannot be combined with other experiment modes")
+        from agent_evals.poc import run_stages
+
+        run_stages(a.out_dir / "poc", a.apply, a.retry)
+        return
     if a.multi_hop:
         if a.smoke:
             p.error("--multi-hop and --smoke cannot be combined")

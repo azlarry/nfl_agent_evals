@@ -1,0 +1,47 @@
+{
+  "inputs": {
+    "code": {
+      "sha": "5951c118629e992358e8a59f53d20f2746cd5a34",
+      "dirty": false
+    },
+    "schema_sha256": "2e82c5b630c4c6f0c37b66450625be7fd2e90e218874eff8cbe907a0361b2067",
+    "golden_sha256": "446f594d924302f7ae4a2633083e0129338743df5d394f373c8094baaf540114",
+    "acceptance_sha256": "8810758bed5233ecae375314b52a666419340cbf99361ad44d41b412cb9e3e9d",
+    "dataset_sha256": "5d1c518d7f3e308e975886c15d5eca818c218b353d3e6e9a08d347321596e34d"
+  },
+  "status": "acceptance_failed_matrix_not_started",
+  "stages": {
+    "instrument-oracle": {
+      "report": "large-direct-oracle-20261208T211736098029Z.json",
+      "sha256": "625e557c6b65dd66f695e931bb1cddd64a6ac64fd08fc769daebe1b7dafbde1a",
+      "validation": {
+        "records_rescored": 162,
+        "unique_sql_results_replayed": 0
+      }
+    },
+    "instrument-null": {
+      "report": "large-direct-null-20261208T211736580740Z.json",
+      "sha256": "eb045cb24d0d4f82339d3cb3b1f28086b5edd910bb030195cbad3db134a42de6",
+      "validation": {
+        "records_rescored": 162,
+        "unique_sql_results_replayed": 0
+      }
+    },
+    "design-acceptance": {
+      "report": "large-direct-model-20261208T211736639506Z.json",
+      "sha256": "ffe1c7288404b6299ea1f7226b60283698760b74b2c36d7664b3e6604c7d9c9f",
+      "validation": {
+        "records_rescored": 8,
+        "unique_sql_results_replayed": 8
+      }
+    }
+  },
+  "files_sha256": {
+    "large-direct-model-20261208T211736639506Z.json": "ffe1c7288404b6299ea1f7226b60283698760b74b2c36d7664b3e6604c7d9c9f",
+    "large-direct-model-20261208T211736639506Z.md": "8344996789c5d44218da12b2f6a43bc3ba89a6ddef8220205e36c5f57c008ea0",
+    "large-direct-model-20261208T211736639506Z.tools.jsonl": "3095959e01d1d175e207b262a87a07096a5934253f073a89590da4a9ee76cff7",
+    "environment.txt": "5d09987af76543ae341d77595589ed9badc1aa85ae3ed36de5791995c24bded4",
+    "studio-platform.json": "493b6d4c1d2d71a87e240b22b5e983632f6e76c5b21edfdd05742525271bfa89"
+  },
+  "note": "Instrument reports remain in the validation clone. The live eight-case report and its companion files are frozen here."
+}
