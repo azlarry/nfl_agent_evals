@@ -42,10 +42,12 @@ exceeded its input budget and remain unscored. The judge uses the same local
 model family as the evaluated answers and sees the deterministic verdict as
 context. Its scores do not replace primary accuracy.
 
-Use the [blind review packet](human-review.md) for the ten independent human
-scores. Human agreement has not been measured. The
-[validation manifest](validation.json) hashes the raw reports, runtime notes and
-review files. The manifest tracks the candidate tree, not final main.
+The owner independently rated the ten items in the [blind review packet](human-review.md)
+and gave all ten a 4. The judge matched **8/10 (80%)** exactly. That sample does
+not measure agreement across score levels. The [agreement record](human-agreement.json)
+links the original judge and the exact sample by hash. The
+[validation manifest](validation.json) also preserves the original blind packet
+and tracks the evaluated candidate tree, not final main.
 
 ## Representative failed traces
 

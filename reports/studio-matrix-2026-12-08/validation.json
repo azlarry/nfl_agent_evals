@@ -9,7 +9,7 @@
     "acceptance_sha256": "8810758bed5233ecae375314b52a666419340cbf99361ad44d41b412cb9e3e9d",
     "dataset_sha256": "5d1c518d7f3e308e975886c15d5eca818c218b353d3e6e9a08d347321596e34d"
   },
-  "status": "awaiting_independent_human_review",
+  "status": "human_review_complete",
   "stages": {
     "instrument-oracle": {
       "report": "large-direct-oracle-20261208T225927962461Z.json",
@@ -89,7 +89,13 @@
     "comparison.md": "eb1d233c689977e46733184c9a034ae2e5e27b15f4c17ec67ec217771f20172f",
     "secondary-judge.json": "1684ff3dff410386695959508b0e1d9ea0558c8325d81d4ea9154037644d6f1b",
     "human-review.jsonl": "694fa8c01db570a3de9fe50bd71daaeb6481e0c52b6243d30c893ad2d8d950bb",
-    "human-review.md": "db5b271b9e7b8a4273e4277035114da10955f5955c49021dd3a9e37b1224c029"
+    "human-review.md": "7f1fcc7875975a71a607a4c2730a4708dc0ce16c5472ad95b05975a3441ba417",
+    "human-review-original.md": "db5b271b9e7b8a4273e4277035114da10955f5955c49021dd3a9e37b1224c029",
+    "human-agreement.json": "b3923dcd13418f586dc16eb7a9ebb7854ed685785fccadf3ec83e8347f720008"
   },
-  "human_score_agreement": null
+  "human_score_agreement": {
+    "reviewed": 10,
+    "exact_score_agreement": 0.8
+  },
+  "human_review_packet_note": "human-review-original.md preserves the generated packet byte-for-byte. human-review.md adds reference status and values from the hashed golden set and surfaces the model response above the original evidence. It omits judge scores and deterministic verdicts."
 }

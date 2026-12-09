@@ -39,11 +39,11 @@ Acceptance audit against DESIGN_SPEC.md:
 | First corrected JSON probe | Completed; native-protocol mismatch confirmed |
 | Native calls + schema finalization | Three successful live lookups across both models |
 | Runtime readiness without filtering poor configurations | Implemented; corrected 648-record matrix complete |
-| Secondary judge + 10 human spot checks | Local judge scored 51/54; independent human ratings and agreement pending |
-| CI lint, unit tests, data regeneration, oracle/null | 171 tests, lint, pinned rebuild and oracle/null passed locally; Actions verified at published `5951c11` only |
+| Secondary judge + 10 human spot checks | Local judge scored 51/54; owner agreed exactly on 8/10. All owner ratings were 4 |
+| CI lint, unit tests, data regeneration, oracle/null | 171 tests, lint, pinned rebuild and oracle/null passed locally and on candidate `56d7dcd` |
 | Public repository and main branch sync | Public repo verified; candidate not merged and final-main reproduction unverified |
 | Repository description/topics | Applied and verified on the public repository |
-| Pin repository on personal profile | Requires profile UI; not claimed complete |
+| Pin repository on personal profile | Verified through GitHub after the owner pinned it |
 
 Environment limits during initial implementation: direct shell operations cannot
 bind or connect to local TCP ports, so Ollama cannot be started or queried from
@@ -66,6 +66,6 @@ reported as undefined (null), not a measured 0% model unsafe-call rate.
 
 Issue #3 candidate implementation and remaining acceptance are tracked in
 [poc_acceptance.md](poc_acceptance.md). The Studio design results and refreshed
-matrix are archived separately from the historical results. Independent human
-ratings, profile pin and final-main reproduction remain open. Hosted models
+matrix are archived separately from the historical results. Final-main
+reproduction remains open. Hosted models
 and OpenTelemetry are excluded from the proof of concept.

@@ -220,8 +220,9 @@ The secondary `agent_evals.judge` module uses the checked-in
 [judge prompt](evals/judge_prompt.md), writes separate secondary scores, and
 prepares ten samples for independent human scoring. The Studio judge scored
 51 of 54 first-repeat GPT-OSS direct outputs and left three over-budget items
-unscored. Judge scores never change primary accuracy. Human agreement remains
-unmeasured until ten independent scores are returned.
+unscored. Judge scores never change primary accuracy. The owner supplied ten
+independent ratings and matched the judge exactly on **8/10 (80%)**. All ten
+owner ratings were 4, so this sample does not measure agreement across the scale.
 
 ## Failure analysis and remaining acceptance work
 
@@ -234,9 +235,9 @@ interface failures separately. The [Studio review](reports/studio-matrix-2026-12
 describes five newer failures, including incorrect tackle weighting, unsupported
 rules-only answers and an unavailable forecast period replaced with historical data.
 
-The Studio matrix and design gate ran in a clean candidate clone. Ten owner
-ratings, the profile pin and final-main reproduction are still required.
-The repository description and topics have been verified. See
+The Studio matrix and design gate ran in a clean candidate clone. The repository
+description, topics and profile pin are verified. Final-main reproduction is
+still required. See
 [the acceptance audit](dev_notes/poc_acceptance.md) for current status.
 
 Observed failure paths have dedicated regression tests: rejected SQL leaves

@@ -35,8 +35,8 @@ decision. JSON/Markdown reports and local Ollama models remain the workflow.
   budget. Oversized, malformed or failed judgments remain unscored. It judges
   one full first repeat of GPT-OSS direct, not all models/trials. Ten stratified
   human-review examples omit judge scores and primary correctness verdicts.
-  Same-family self-judging is a stated limitation. Human agreement remains
-  unavailable until the owner supplies independent ratings.
+  Same-family self-judging is a stated limitation. The owner supplied ten
+  ratings and agreed exactly on eight.
 
 ## Local run and evidence
 
@@ -72,8 +72,6 @@ the tested candidate before this is accepted as final-main reproduction proof.
 
 ## Open acceptance work
 
-- Have the owner independently rate the ten review items and compute agreement.
-- Have the owner pin the repository on the GitHub profile, then verify the pin.
 - Review final code/evidence, pass CI, and verify tested-tree equality on main.
 
 Issue #3 must remain open while any of those items lacks evidence. Hosted models
@@ -107,7 +105,8 @@ are in `reports/local/platform/validation.json`.
 
 The public repository description and all seven intended topics were applied
 and verified. GitHub returned three pinned repositories, none of which was
-`azlarry/nfl_agent_evals`. Profile pinning still requires the owner.
+`azlarry/nfl_agent_evals`. After the owner pinned it, a new GitHub query
+confirmed the repository is on the profile.
 
 The first clean Studio run on published `5951c11` accepted 5/8 examples. It
 rescored all eight trials and replayed eight unique successful SQL queries.
@@ -126,10 +125,13 @@ The [Studio matrix](../reports/studio-matrix-2026-12-08/README.md) scored all
 each configuration. Llama direct scored 48/162 and planning 36/162. GPT-OSS
 direct scored 141/162 and planning 150/162. The five transport failures in
 GPT-OSS direct remain scored. The Ollama process changed during the run, even
-though the version and configured model digests matched. Final-main and CI
-verification apply to the published tree and remain open for this revision.
+though the version and configured model digests matched. Candidate CI passed
+on published `56d7dcd`. Final-main verification remains open.
 
 The secondary judge attempted 54 first-repeat GPT-OSS direct outputs and scored
 51. Three exceeded its evidence budget and remain unscored. The
 [blind review packet](../reports/studio-matrix-2026-12-08/human-review.md) has ten
-items for the owner. No human agreement is claimed.
+items. The owner returned ten scores of 4. The frozen judge agreed exactly
+on eight, or 80%. The [agreement record](../reports/studio-matrix-2026-12-08/human-agreement.json)
+preserves the ratings and the sample and judge hashes. This is descriptive
+agreement for the sample, not agreement across all score levels.
